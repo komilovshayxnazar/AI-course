@@ -8,7 +8,7 @@ Inha University in Tashkent'dagi **Artificial Intelligence (SOC4040)** kursining
 |---|---|
 | [Qollanma_AI_kursi.md](Qollanma_AI_kursi.md) | Barcha mavzular bo'yicha qo'llanma: formulalar, slayddagi ishlangan misollar, formulalar varag'i va 9 kunlik o'qish rejasi |
 | [Imtihon_savollari_namuna.md](Imtihon_savollari_namuna.md) | 56 savollik imtihon namunasi (100 ball), izohli javoblar kaliti bilan |
-| [imtihon_mashqi.html](imtihon_mashqi.html) | Shu imtihonning interaktiv varianti: testlar avtomatik tekshiriladi, ball va 120 daqiqalik taymer bor. Faylni yuklab olib brauzerda oching |
+| [Interaktiv imtihon mashqi](https://komilovshayxnazar.github.io/AI-course/imtihon_mashqi.html) | Shu imtihonning interaktiv varianti: testlar avtomatik tekshiriladi, ball va 120 daqiqalik taymer bor (manba: `imtihon_mashqi.html`) |
 
 ## Mavzular va materiallar
 
