@@ -1,0 +1,706 @@
+# Sun'iy intellekt (SOC4040) — mustaqil o'rganish qo'llanmasi
+
+Ushbu qo'llanma kurs papkasidagi 14 ta ma'ruza (PDF/PPTX) va 12 ta Jupyter notebook asosida tuzilgan. Har bir bo'limda: asosiy g'oya, formulalar, slayddagi ishlangan misol, tez-tez uchraydigan xatolar va qaysi notebookda amaliyot borligi ko'rsatilgan.
+
+**Qanday foydalanish kerak.** Bo'limlarni tartib bilan o'qing — har biri oldingisiga tayanadi (masalan, logistik regressiya chiziqli regressiyadagi gradient descentni, neyron tarmoq esa logistik regressiyani davom ettiradi). Har bo'limdan keyin tegishli notebookni o'zingiz qaytadan yozib chiqing, keyin `Imtihon_savollari_namuna.md` dagi savollarni yeching.
+
+---
+
+## Mundarija
+
+1. [AI ga kirish](#1-ai-ga-kirish-11)
+2. [Mashina o'rganishi va chiziqli regressiya](#2-mashina-organishi-va-chiziqli-regressiya-12-21)
+3. [Logistik regressiya, ko'p sinfli tasnif, regulyarizatsiya](#3-logistik-regressiya-22)
+4. [Modellarni baholash metrikalari](#4-modellarni-baholash-31)
+5. [Naive Bayes va KNN](#5-naive-bayes-va-knn-32)
+6. [Decision Tree va Random Forest](#6-decision-tree-va-random-forest-41)
+7. [Support Vector Machine (SVM)](#7-support-vector-machine-42)
+8. [Ma'lumotlarni tayyorlash](#8-malumotlarni-tayyorlash-52)
+9. [Nazoratsiz o'rganish: K-Means va PCA](#9-nazoratsiz-organish-61-62)
+10. [Chuqur o'rganish: neyron tarmoqlar (DNN)](#10-neyron-tarmoqlar-71)
+11. [Konvolyutsion neyron tarmoqlar (CNN) va yengil CNN](#11-cnn-91-92)
+12. [Obyektlarni aniqlash (Object Detection) va segmentatsiya](#12-object-detection-101)
+13. [Formulalar varag'i (cheat sheet)](#13-formulalar-varagi)
+14. [O'qish rejasi](#14-oqish-rejasi)
+
+---
+
+## Kurs haqida qisqacha
+
+| Baholash | Ulush |
+|---|---|
+| Davomat | 10% (8 va undan ortiq qoldirish — avtomatik "Fail", tibbiy ma'lumotnoma qabul qilinmaydi) |
+| Oraliq (Mid-term) imtihon | 25% |
+| Yakuniy (Final) imtihon | 25% |
+| Uy vazifalari | 20% (2 × 10%) |
+| Term loyiha | 20% (4–6 kishilik jamoa, CV / NLP / Generative AI) |
+| Qo'shimcha ball | 10 ballgacha |
+
+Konspekt (note-taking) oraliq va yakuniy imtihondan oldin tekshiriladi.
+
+---
+
+## 1. AI ga kirish (1.1)
+
+### Asosiy ta'riflar
+- **Sun'iy intellekt (AI)** — odatda inson aqlini talab qiladigan vazifalarni bajaradigan tizimlar qurish sohasi. To'rt qobiliyat: **idrok qilish** (perceive — rasm, ovoz, matnni tushunish), **mulohaza** (reason — xulosa chiqarish), **o'rganish** (learn — tajribadan yaxshilanish), **harakat** (act — dunyoda harakat qilish).
+- **AI ⊃ ML ⊃ DL.**
+  - AI — eng keng maqsad (qo'lda yozilgan qoidalar ham kiradi).
+  - ML — qoidalarni qo'lda yozmasdan, **ma'lumotdan** naqsh o'rganadigan tizimlar.
+  - DL — ko'p qatlamli neyron tarmoqlar orqali tobora abstrakt tasvirlarni o'rganadigan ML qismi.
+- **AI ning 6 ta asosiy yo'nalishi:** NLP, bilimlarni ifodalash (knowledge representation), avtomatlashtirilgan mulohaza (automated reasoning), mashina o'rganishi, kompyuter ko'rishi va nutqni tanish, robototexnika.
+
+### Tarix (tartibini eslab qoling)
+Turing "Imitation Game" (1950) → Dartmouth seminari, "Artificial Intelligence" atamasi (1956) → 1970–80-yillar: ikki "AI qishi" → Deep Blue Kasparovni yengdi (1997) → **AlexNet (2012)** — DL portlashi → AlphaGo Lee Sedolni yengdi (2016) → ChatGPT (2022).
+
+### ML ning uch paradigmasi
+| Paradigma | Ma'lumot | Misollar |
+|---|---|---|
+| Supervised (nazoratli) | (kirish, to'g'ri javob) juftliklari | Spam aniqlash, uy narxi, rentgen tashxisi |
+| Unsupervised (nazoratsiz) | Belgisiz (label yo'q) | Mijozlarni segmentlash, anomaliya aniqlash, mavzularni topish |
+| Reinforcement (mustahkamlash) | Agent → harakat → mukofot/jarima | AlphaGo, yuruvchi robotlar, data-markaz sovutishini optimallash |
+
+### ML pipeline
+Ma'lumot yig'ish → Modelni o'qitish → Baholash (ko'rilmagan ma'lumotda) → Deploy va bashorat → Monitoring va qayta o'qitish (bu sikl takrorlanadi).
+
+### Nima uchun DL aynan hozir (≈2012)?
+G'oya 1980-yillardan beri bor. Uch omil birlashdi: **ma'lumot** (raqamli rasm, matn, sensorlar), **hisoblash quvvati** (GPU/TPU), **algoritmlar** (CNN, Transformer, o'qitish usullari).
+
+### LLM qanday ishlaydi
+1. **Tokenize** — matn tokenlarga (so'z bo'laklariga) bo'linadi.
+2. **Keyingi tokenni bashorat qilish** — model oldingi barcha tokenlar asosida keyingisini bashorat qilishga o'qitiladi.
+3. **Masshtabdan o'rganish** — ulkan korpusdan grammatika, faktlar, naqshlar.
+4. **Generatsiya** — ishlatishda tokenlarni bittadan, ehtimolliklardan tanlab chiqaradi.
+
+**Gallyutsinatsiya** — LLM ishonarli matnni bashorat qiladi, ma'lumotlar bazasi kabi faktlarni "bilmaydi", shuning uchun noto'g'ri ma'lumotni ishonch bilan aytishi mumkin.
+
+### Cheklovlar va mas'uliyat
+- Cheklovlar: gallyutsinatsiya, haqiqiy tushunishning yo'qligi (pattern matching), mo'rtlik (kichik o'zgarish — katta xato), ma'lumotga bog'liqlik (bias meros qoladi).
+- **Bias misollari:** yuzni tanish tizimlarida ayollar va qora tanlilar uchun xato yuqori (o'quv to'plamida kam vakillik); ishga olish algoritmlari gender bilan bog'liq signallar asosida nomzodlarni pasaytirgan.
+- Kelajak trendlari: multimodal AI, avtonom agentlar, kichik va samarali modellar, regulyatsiya (EU AI Act).
+
+---
+
+## 2. Mashina o'rganishi va chiziqli regressiya (1.2, 2.1)
+
+**Notebooklar:** `linear_regression.ipynb`, `polynomial_regression_numpy.ipynb`
+
+### Ta'riflar
+- **Arthur Samuel (1959):** ML — "kompyuterlarga aniq dasturlashtirilmasdan o'rganish qobiliyatini beradigan soha".
+- **Supervised** ikki turga bo'linadi:
+  - **Tasnif (classification)** — diskret sinf: Logistic Regression, Decision Tree, Naive Bayes, KNN, SVM (spam, nutqni tanish).
+  - **Regressiya** — uzluksiz qiymat: Linear, Ridge, Stepwise Regression (aksiya narxi, yog'ingarchilik).
+- **Unsupervised:** klasterlash (K-Means, MeanShift) va o'lchamni kamaytirish (PCA, LDA, Autoencoder).
+
+### Belgilash
+- `m` — o'quv misollari soni, `x` — kirish (feature), `y` — chiqish (target), `(x⁽ⁱ⁾, y⁽ⁱ⁾)` — i-misol.
+- Kurs davomida asosiy misol: **Selsiy → Farengeyt**, `F = 32 + 1.8·t` (ya'ni θ₀ = 32, θ₁ = 1.8).
+
+### Bir o'zgaruvchili chiziqli regressiya
+- **Gipoteza:** `hθ(x) = θ₀ + θ₁x`  (yoki `y = b + wx`)
+- **Xarajat (cost) funksiyasi — kvadrat xato:**
+
+  `J(θ₀, θ₁) = 1/(2m) · Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)²`
+
+- **Maqsad:** `min J(θ₀, θ₁)`.
+
+**Slayddagi misol** (`hθ(x) = θ₁x`, ma'lumot (1,1), (2,2), (3,3)):
+- `J(1) = 0`
+- `J(0.5) = 1/6 · (0.25 + 1 + 2.25) = 3.5/6 ≈ 0.58`
+- `J(0) = 1/6 · (1 + 4 + 9) = 14/6 ≈ 2.33`
+
+### Gradient descent
+```
+takrorla (yaqinlashguncha) {
+    θj := θj − α · ∂J/∂θj        (j = 0 va j = 1 uchun BIR VAQTDA yangilanadi)
+}
+∂J/∂θ0 = (1/m) Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)
+∂J/∂θ1 = (1/m) Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾) · x⁽ⁱ⁾
+```
+- **α (learning rate):** juda kichik bo'lsa — sekin; juda katta bo'lsa — minimumdan o'tib ketadi, yaqinlashmaydi yoki hatto uzoqlashadi (diverge).
+- Hosila musbat (musbat qiyalik) bo'lsa θ kamayadi, manfiy bo'lsa — oshadi. Minimumda hosila = 0, θ o'zgarmaydi.
+- α o'zgarmas bo'lsa ham minimumga yaqinlashadi, chunki gradient kichrayib, qadamlar **avtomatik kichrayadi**.
+
+### Ko'p o'zgaruvchili regressiya va vektor ko'rinish
+- `h(x) = θ₀x₀ + θ₁x₁ + … + θₙxₙ`, bunda **x₀ = 1** (bias uchun birlar ustuni qo'shiladi: `np.hstack((ones, X))`).
+- Matritsa ko'rinishi: `h = Xθ`
+- Vektorli gradient descent: `θ := θ − α · (1/m) · Xᵀ(Xθ − y)`
+
+Slayddagi misol: `X` (5 × 4, birlar ustuni bilan), `y = [50, 59, 68, 77, 86]ᵀ`, θ = 0 → boshlang'ich `J = 2393`. α = 0.001 bilan 1-iteratsiyadan keyin `θ ≈ [1.45, 1.527, 0.369, 0.06]`, `J ≈ 62.6`.
+
+### Normal tenglama (yopiq yechim)
+`θ = (XᵀX)⁻¹ Xᵀy`
+
+| Gradient Descent | Normal Equation |
+|---|---|
+| α ni tanlash kerak | α kerak emas |
+| Ko'p iteratsiya kerak | Iteratsiya yo'q |
+| Feature soni juda ko'p bo'lsa ham yaxshi ishlaydi | Feature ko'p bo'lsa juda sekin, chunki (XᵀX)⁻¹ ni hisoblash kerak (≈ O(n³)) |
+
+### Normallashtirish (notebookdagi muhim nuqta)
+`x_norm = (x − mean) / std`. **Mean va std faqat train to'plamdan olinadi**, test ham shu qiymatlar bilan normallashtiriladi. Normallashtirish katta qiymatli feature'larda gradient descentni ancha tezlashtiradi (notebookda α = 0.01 bilan 1000 iteratsiya yetadi).
+
+### Polinomial regressiya
+- Yangi feature'lar yasaladi: `x → [1, x, x², x³, …]`, keyin oddiy chiziqli regressiya o'qitiladi.
+- **Muhim:** model **parametrlarga nisbatan chiziqli** bo'lib qoladi; "polinomial" faqat feature'lar shaklini bildiradi.
+- `sklearn`: `make_pipeline(PolynomialFeatures(degree=2), LinearRegression())`.
+- **degree** — asosiy giperparametr: past daraja → underfitting, juda yuqori → overfitting (train R² oshadi, test R² bilan oraliq kengayadi).
+
+---
+
+## 3. Logistik regressiya (2.2)
+
+**Notebook:** `logistic_regression.ipynb`
+
+### Nima uchun chiziqli regressiya tasnifga yaramaydi
+`hθ(x) = Xθ` 1 dan katta yoki 0 dan kichik qiymat berishi mumkin, outlier'lar esa 0.5 chegarasini siljitib yuboradi. Bizga `0 ≤ hθ(x) ≤ 1` kerak.
+
+### Model
+- **Sigmoid (logistik) funksiya:** `g(z) = 1 / (1 + e⁻ᶻ)`, `hθ(x) = g(Xθ)`
+- `g(0) = 0.5`; z ≥ 0 bo'lsa g(z) ≥ 0.5 → y = 1 deb bashorat qilinadi.
+- **Talqin:** `hθ(x) = P(y = 1 | x; θ)`. Masalan, `hθ(x) = 0.7` → o'simta xavfli bo'lish ehtimoli 70%. `P(y=0|x) = 1 − P(y=1|x)`.
+
+### Qaror chegarasi (decision boundary)
+Misol: θ = [−3, 1, 1] → `y = 1`, agar `−3 + x₁ + x₂ ≥ 0`, ya'ni `x₁ + x₂ ≥ 3`. Chegara: `x₁ + x₂ = 3` (bu chiziqda hθ = 0.5). Polinomial feature'lar bilan chegara egri (masalan, aylana) bo'lishi mumkin.
+
+### Xarajat funksiyasi (log loss / binary cross-entropy)
+```
+Cost = −log(hθ(x))        agar y = 1
+Cost = −log(1 − hθ(x))    agar y = 0
+
+J(θ) = −(1/m) Σ [ y⁽ⁱ⁾ log hθ(x⁽ⁱ⁾) + (1 − y⁽ⁱ⁾) log(1 − hθ(x⁽ⁱ⁾)) ]
+```
+Mantiq: y = 1 bo'lganda model hθ → 0 desa, xarajat → ∞.
+
+Gradient descent qoidasi chiziqli regressiyadagi bilan **bir xil ko'rinishda**: `θj := θj − (α/m) Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾) xj⁽ⁱ⁾`. Farqi shundaki, bu yerda hθ — sigmoid.
+
+**Slayddagi misol:** θ = 0 → barcha hθ = 0.5 → `J = −log(0.5) = 0.693`. Keyingi iteratsiyalarda J = 0.638, 0.595, …
+
+### Ko'p sinfli tasnif — One-vs-All (One-vs-Rest)
+Har bir sinf `i` uchun alohida logistik klassifikator `hθ⁽ⁱ⁾(x) = P(y = i | x)` o'qitiladi ("i-sinf" va "qolganlari"). Yangi `x` uchun `max hθ⁽ⁱ⁾(x)` beradigan sinf tanlanadi. K ta sinf → K ta klassifikator.
+
+### Overfitting va regulyarizatsiya
+- **Underfit = yuqori bias** (juda sodda model), **overfit = yuqori variance** (train'da J ≈ 0, yangi ma'lumotda yomon).
+- Yechimlar: (1) feature sonini kamaytirish (qo'lda yoki model tanlash algoritmi); (2) **regulyarizatsiya** — barcha feature'lar qoladi, lekin θj qiymatlari kichraytiriladi.
+- **L2 (Ridge):** `J(θ) = 1/(2m) [Σ(hθ − y)² + λ Σⱼ₌₁ⁿ θj²]`
+- Gradient: `θ₀` **regulyarizatsiya qilinmaydi**; `j ≥ 1` uchun: `θj := θj − α[(1/m)Σ(hθ − y)xj + (λ/m)θj]`
+- Logistik regressiya uchun ham xuddi shunday: J ga `+ λ/(2m) Σ θj²` qo'shiladi.
+- λ juda katta → underfitting; λ = 0 → regulyarizatsiya yo'q.
+
+---
+
+## 4. Modellarni baholash (3.1)
+
+**Notebook:** `Evaluating_ML_Models.ipynb`
+
+### Nima uchun baholash kerak
+Umumlashtirish qobiliyati (overfit/underfit), model tanlash, giperparametrlarni sozlash, kuchli va zaif tomonlarni tushunish, benchmark bilan solishtirish.
+
+### Regressiya metrikalari
+| Metrika | Formula | Izoh |
+|---|---|---|
+| MSE | `(1/m) Σ (ŷ − y)²` | Katta xatolarga sezgir |
+| RMSE | `√MSE` | Target bilan bir xil birlikda |
+| MAE | `(1/m) Σ |ŷ − y|` | Katta xatolarga kamroq sezgir |
+| R² | `1 − Σ(y − ŷ)² / Σ(y − ȳ)²` | 1 ga yaqin — yaxshi; 0 — o'rtachadan yaxshi emas |
+
+> Diqqat: slaydda R² maxrajida `h` yozilgan, to'g'risi `Σ(y⁽ⁱ⁾ − ȳ)²` (notebookda to'g'ri).
+
+### Tasnif metrikalari — confusion matrix
+|  | Bashorat: Positive | Bashorat: Negative |
+|---|---|---|
+| **Haqiqiy: Positive** | TP | FN |
+| **Haqiqiy: Negative** | FP | TN |
+
+- **Accuracy** = (TP + TN) / Jami
+- **Precision** = TP / (TP + FP) — "Model ko'targan signallardan nechtasi haqiqiy?" FP qimmat bo'lganda muhim (spam filtri: muhim xat spamga tushib qolmasin).
+- **Recall (Sensitivity)** = TP / (TP + FN) — "Haqiqiy pozitivlardan nechtasini topdik?" FN xavfli bo'lganda muhim (saraton skriningi, aeroportda qurol aniqlash).
+- **F1** = 2·P·R / (P + R) — garmonik o'rtacha.
+
+**Slayddagi misol:** TP = 4, TN = 3, FP = 2, FN = 1 → Accuracy = 70%, Precision = 0.667, Recall = 0.8, F1 = 0.73.
+
+**Balanssiz ma'lumotda accuracy aldaydi** (8-bo'limga qarang): 99.8% normal tranzaksiyada "har doim normal" degan model 99.8% accuracy oladi, lekin bitta firibgarlikni ham topmaydi.
+
+---
+
+## 5. Naive Bayes va KNN (3.2)
+
+### Bayes teoremasi
+`P(A | B) = P(B | A) · P(A) / P(B)`
+
+Tanga misoli: {HH, HT, TH, TT}. P(ikki gerb) = 1/4, P(kamida bitta raqam) = 3/4. P(2-tanga gerb | 1-tanga raqam) = 0.5·0.5/0.5 = 0.5.
+
+### Naive Bayes klassifikatori
+- "Naive" — feature'lar **sinf berilganda o'zaro mustaqil** deb faraz qilinadi:
+  `P(sinf | x₁,…,xₙ) ∝ P(x₁|sinf) · … · P(xₙ|sinf) · P(sinf)`
+- Qadamlar: chastota jadvali → likelihood jadvali → har sinf uchun ko'paytma → normallashtirish → eng katta ehtimollikli sinf.
+
+**Do'kon misoli** (15 ta yozuv: Buy = Yes 10, No 5):
+
+| | Yes | No |
+|---|---|---|
+| Weekday | 4/10 | 1/5 |
+| Weekend | 2/10 | 2/5 |
+| Holiday | 4/10 | 2/5 |
+| Discount = Yes | 8/10 | 2/5 |
+| Discount = No | 2/10 | 3/5 |
+| Free delivery = Yes | 9/10 | 2/5 |
+| Free delivery = No | 1/10 | 3/5 |
+
+P(Yes) = 10/15, P(No) = 5/15.
+
+Holiday + Discount = Yes + Free delivery = Yes:
+- No: (2/5)(2/5)(2/5)(5/15) / P(B) = 0.0213 / 0.1956 = 0.109
+- Yes: (8/10)(9/10)(4/10)(10/15) / P(B) = 0.192 / 0.1956 = 0.982
+- Normallashtirish: Yes = 0.982 / 1.091 ≈ **90%**, No ≈ **10%** → xarid qiladi.
+
+> Slayddagi uy vazifasi (Weekday, Discount = No, Free delivery = Yes) — imtihon savollarida yechilgan.
+
+**Afzalliklari:** oddiy, kam ma'lumot yetadi, uzluksiz va diskret ma'lumot bilan ishlaydi, yaxshi masshtablanadi, tez (real vaqt), ahamiyatsiz feature'larga sezgir emas.
+**Kamchiliklari:** mustaqillik farazi kamdan-kam to'g'ri; **zero-frequency** muammosi (ko'rilmagan qiymat → ehtimollik 0, yechim — Laplace smoothing); ehtimolliklar yaxshi kalibrlanmagan; balanssiz ma'lumotda ko'pchilik sinf tomonga og'adi.
+
+### K-Nearest Neighbors (KNN)
+- **Non-parametric** (parametr o'rganmaydi) va **lazy** ("dangasa") algoritm: o'quv to'plamini xotirada saqlaydi, hisob-kitob faqat bashorat paytida bo'ladi.
+- Algoritm: (1) yangi nuqtadan barcha nuqtalargacha masofa → (2) saralash/rank → (3) eng yaqin k ta qo'shni → tasnifda **ko'pchilik ovozi**, regressiyada **o'rtacha**.
+- **Masofalar:**
+  - Evklid: `√Σ(xi − yi)²` — uzluksiz feature'lar uchun standart.
+  - Manxetten: `Σ|xi − yi|` — grid bo'ylab yurish, butun sonli feature'lar.
+  - Minkovskiy: `(Σ|xi − yi|ᵖ)^(1/p)`; p = 1 → Manxetten, p = 2 → Evklid.
+- **Iris misoli:** yangi nuqta (5.2, 3.1), k = 3 → eng yaqinlar 0.22, 0.36, 0.608 (uchalasi Setosa) → **Setosa**.
+- **k ni tanlash:** turli k uchun xato hisoblanib, **elbow point** tanlanadi (slaydda k = 5). Kichik k → overfitting (shovqinga sezgir), katta k → bashorat "silliqlashadi", k = N bo'lsa doim ko'pchilik sinf.
+- **Afzalliklar:** oddiy, yangi ma'lumotga tez moslashadi, giperparametrlar kam (k va masofa).
+- **Kamchiliklar:** yomon masshtablanadi (xotira va hisoblash), **o'lchamlar la'nati** (curse of dimensionality), kichik k da overfitting. Feature masshtablash (scaling) muhim!
+
+---
+
+## 6. Decision Tree va Random Forest (4.1)
+
+### Decision Tree
+- Ierarxik tuzilma: root (ildiz), decision (ichki) node, leaf (barg/terminal) node, branch/sub-tree, parent/child node. **Pruning** — overfittingni kamaytirish uchun tugunlarni kesish.
+- Non-parametric, supervised; tasnif va regressiya uchun.
+- **Turlari:** ID3 (entropiya / information gain), C4.5 (ID3 ning yaxshilangani: yo'qolgan qiymatlar va uzluksiz atributlar), CART (**Gini impurity**, tasnif va regressiya).
+- Qurilish: **top-down, greedy** (har qadamda lokal eng yaxshi split; global optimum kafolatlanmaydi), rekursiv bo'linish, odatda binary split.
+- Farazlar/xususiyatlar: overfittingga moyil, outlier'larga sezgir, yo'qolgan qiymatlar oldindan qayta ishlanishi kerak.
+
+### Entropiya va Information Gain
+```
+E(S) = −p₊ log₂ p₊ − p₋ log₂ p₋
+IG(S, a) = E(S) − Σᵥ (|Sᵥ| / |S|) · E(Sᵥ)
+```
+- E = 0 → toza (pure) tugun; ikki sinf teng bo'lsa E = 1 (maksimal aralashganlik).
+- Entropiya qanchalik yuqori bo'lsa, tozalik shunchalik past.
+- **Eng katta IG** ga ega atribut root/decision node bo'ladi.
+
+**Misol (slayddan):** 8 Yes / 4 No → chap: 5 Yes / 2 No (E ≈ 0.863), o'ng: 3 Yes / 2 No (E ≈ 0.971). Chap tugun tozaroq.
+
+**Play Tennis to'plami** (14 kun: 9 Yes / 5 No, E(S) = 0.940):
+- IG(Outlook) = 0.247 ← **eng katta → root**
+- IG(Humidity) = 0.152
+- IG(Wind) = 0.048
+- Overcast har doim Yes (toza barg). Sunny → Humidity bo'yicha, Rain → Wind bo'yicha bo'linadi.
+- X_test = {Sunny, High humidity, Hot, Weak} → Sunny → High → **No**.
+
+### Random Forest
+- **Ensemble** usuli: ko'p decision tree, har biri:
+  1. **Bootstrap** to'plamda (qaytarib tanlangan tasodifiy namuna) o'qitiladi;
+  2. har bir split'da feature'larning **tasodifiy qismini** ko'radi.
+- Natija: tasnifda **ko'pchilik ovozi**, regressiyada **o'rtacha** (bootstrap + aggregation = bagging).
+- Nega ishlaydi: daraxtlar bir-biridan farqli → xatolar o'zaro kompensatsiyalanadi → overfitting kamayadi.
+- Xususiyatlari: yo'qolgan ma'lumotlar bilan ishlay oladi, **feature importance** beradi, katta va murakkab ma'lumotlarda yaxshi, tasnif va regressiya uchun.
+
+---
+
+## 7. Support Vector Machine (4.2)
+
+**Notebooklar:** `SVM.ipynb`, `kernel_svm_from_scratch.ipynb`
+
+### G'oya
+- Ikki sinfni ajratuvchi gipertekisliklar cheksiz ko'p; SVM **margin'i maksimal** bo'lganini tanlaydi.
+- **Logistik regressiya — ehtimollik yondashuvi**, **SVM — geometrik, margin'ga asoslangan**.
+- SVM faqat **support vector**lar (gipertekislikka eng yaqin nuqtalar) orqali aniqlanadi; logistik regressiya barcha nuqtalardan foydalanadi.
+- Tavsiya: avval logistik regressiyani sinang, yetarli bo'lmasa — kernelsiz SVM; ular o'xshash natija beradi.
+
+### Matematika
+- Gipertekislik: `w·x + b = 0` (w — normal vektor, b — siljish).
+- Qaror qoidasi: `w·x + b ≥ 0` → musbat, aks holda manfiy.
+- Margin chiziqlari: `w·x + b = +1` (L1) va `w·x + b = −1` (L2).
+- Shart (y ∈ {−1, +1}): `yᵢ(w·xᵢ + b) ≥ 1`.
+- Margin kengligi: `d = 2 / ‖w‖` → maksimallashtirish ⇔ **`min ½‖w‖²`** (hard margin).
+- Dot product: `A·B = |A| cos θ · |B|`; nuqta qaysi tomonda ekanini aniqlash uchun x ni w ga proyeksiya qilamiz (w birlik vektor bo'lishi kerak).
+
+### Soft margin
+`J(w, b) = ½‖w‖² + C · Σ max(0, 1 − yᵢ(wᵀxᵢ + b))`  (hinge loss; ζᵢ — slack o'zgaruvchilar)
+- To'g'ri tasniflangan nuqtalar uchun ζ = 0; noto'g'ri tasniflanganlar uchun ζ — o'z margin chizig'igacha masofa.
+- **Katta C** → buzilishlar qattiq jazolanadi → tor margin, kam xato (overfitting xavfi).
+- **Kichik C** → ko'proq buzilishga ruxsat → keng margin, silliqroq chegara.
+
+### Kernel trick
+- Chiziqli ajralmaydigan ma'lumotni yuqoriroq o'lchamga ko'chiramiz (φ), u yerda gipertekislik ishlaydi.
+- SVM dual masalasi faqat skalyar ko'paytmalarni talab qiladi, shuning uchun φ ni aniq hisoblamasdan `K(xi, xj) = φ(xi)ᵀφ(xj)` ishlatiladi.
+- **Polinomial:** `K = (γ xᵀz + r)ᵈ`. Misol: `(xᵀz)² = φ(x)ᵀφ(z)`, bunda `φ(x) = (x₁², √2·x₁x₂, x₂²)` — 2D dan 3D ga.
+- **RBF (Gauss):** `K = exp(−γ‖x − z‖²)` — cheksiz o'lchamli; masofa 0 → 1, uzoq → 0. Kichik γ → keng "do'ngliklar", deyarli chiziqli chegara (underfit); katta γ → har nuqta "orol" (overfit, deyarli hamma nuqta support vector).
+- **Sigmoid:** neyron tarmoqqa o'xshash.
+- Kernel tanlash — giperparametr sozlash orqali.
+- Afzalliklar: yuqori o'lchamlarda samarali, kernel bilan murakkab masalalar, outlier'larga kam sezgir, rasm tasnifi. Kamchiliklar: kernel tanlash qiyin, katta ma'lumotda sekin/yomon, C va γ ni sozlash qiyin.
+
+---
+
+## 8. Ma'lumotlarni tayyorlash (5.2)
+
+**Notebook:** `titanic_data_preparation.ipynb` (har bir bosqich aniqlikka qanday ta'sir qilishini o'lchaydi)
+
+### Asosiy faktlar
+- "**Garbage in, garbage out**". Data scientist vaqtining 60–70% i tayyorlashga ketadi; korxona ma'lumotlarining ~80% i strukturasiz.
+- **Strukturali:** jadval (CSV), relyatsion DB (SQL), vaqt qatorlari (xronologik bo'linadi!).
+- **Strukturasiz:** matn (tokenizatsiya, embedding), rasm/video (o'lcham, normallashtirish, augmentatsiya), audio (spektrogramma). **Yarim strukturali:** JSON, XML, loglar.
+- Pipeline: **Collect → Inspect → Clean → Transform → Store → Visualize**. Avtomatlashtiring, versiyalang.
+- Inspeksiya: `df.shape`, `df.dtypes`, `df.head()`, `df.describe()`.
+
+### Xom ma'lumotning 6 muammosi
+Yo'qolgan qiymatlar, dublikatlar, noto'g'ri format, outlier'lar, nomuvofiqlik ('Tashkent'/'tashkent'), buzilgan bog'lanishlar (foreign key).
+
+### Yo'qolgan qiymatlar mexanizmi
+| Tur | Ma'nosi | Misol |
+|---|---|---|
+| MCAR | Hech narsaga bog'liq emas | Sensor qisqa vaqt o'chdi |
+| MAR | Boshqa kuzatiladigan o'zgaruvchilarga bog'liq | Keksalar daromad savolini ko'proq o'tkazib yuboradi |
+| MNAR | Qiymatning o'ziga bog'liq (eng qiyin) | Yuqori daromadlilar daromadini yashiradi |
+
+To'ldirish usullari: drop (`dropna`), mean/median (sonli), mode (kategorik), `KNNImputer`, `IterativeImputer` (MICE), DL imputerlar (GAIN, datawig).
+
+Titanic'da: `deck` (77% yo'q) → o'chirildi; `age` (~20%) → KNN Imputer; `embarked` → mode; `fare` → median.
+
+### Dublikatlar
+Aniq dublikat: `df.drop_duplicates()`. Deyarli dublikat (xatolar, format): recordlinkage, dedupe.
+
+### Outlier'lar
+- **IQR:** Q1 = 25-, Q3 = 75-persentil, IQR = Q3 − Q1; chegaralar `Q1 − 1.5·IQR` va `Q3 + 1.5·IQR`. Taqsimotga faraz qilmaydi.
+- **Z-score:** `z = (x − μ)/σ`, `|z| > 3` → outlier. Normal taqsimotni faraz qiladi.
+- **ML usullari:** Isolation Forest (anomaliyani ajratish uchun kam split kerak), Local Outlier Factor (zichlikka asoslangan), Autoencoder (katta rekonstruksiya xatosi).
+- Titanic: `fare` outlier'lari o'chirilmadi, **clipping** qilindi (1-klass yo'lovchilari haqiqatan qimmat to'lagan).
+
+### Sifatning 6 o'lchovi
+Completeness, Accuracy, Consistency, Timeliness, Uniqueness, Validity. Vositalar: ydata-profiling, Great Expectations, Apache Griffin.
+
+### Masshtablash (scaling)
+| Usul | Formula | Natija | Outlier'ga sezgirlik | Qachon |
+|---|---|---|---|---|
+| Min-Max | `(x − min)/(max − min)` | [0, 1] | Juda sezgir | NN, KNN, SVM |
+| Standardization (Z-score) | `(x − μ)/σ` | μ = 0, σ = 1 | Sezgir | Chiziqli/logistik regressiya, PCA |
+| Robust | `(x − median)/(Q3 − Q1)` | Medianaga markazlashgan | Chidamli | Outlier'lar ko'p bo'lsa |
+
+**OLTIN QOIDA: scaler/encoder/imputer faqat TRAIN'da `fit` qilinadi; testda faqat `transform`.** Aks holda **data leakage** bo'ladi: metrikalar zo'r ko'rinadi, ishlab chiqarishda model yiqiladi.
+
+### Kategoriyalarni kodlash
+- **Label encoding:** faqat tartibli (ordinal) kategoriyalar uchun (small < medium < large). Tartibsiz kategoriyaga qo'llash soxta sonli munosabat yaratadi.
+- **One-hot:** tartibsiz (nominal), unikal qiymatlar soni kam bo'lsa (`pd.get_dummies`).
+- **Target encoding:** yuqori kardinallik (yuzlab kategoriya) — har kategoriya o'rniga target o'rtachasi.
+- **Entity embeddings:** NN har kategoriya uchun zich vektor o'rganadi (TabNet, FT-Transformer, tavsiya tizimlari).
+
+### Big Data — 5V
+Volume, Velocity, Variety, Veracity, Value.
+
+### Sinf balanssizligi
+- Accuracy o'rniga precision, recall, F1, PR-AUC.
+- **SMOTE:** minoritar sinfdan nuqta → uning k ta minoritar qo'shnisi → ular orasida interpolyatsiya qilib yangi nuqta. Alternativalar: ADASYN, Borderline-SMOTE, `class_weight='balanced'` / focal loss.
+- **SMOTE faqat train'ga qo'llanadi, test'ga hech qachon.**
+
+### Augmentatsiya
+- Rasm: aylantirish, flip, crop, yorqinlik/kontrast, Gauss shovqini, zoom; zamonaviy: AutoAugment/RandAugment, Mixup/CutMix, diffuziya sintezi.
+- Audio: time stretch, pitch shift, fon shovqini, ovoz balandligi, SpecAugment, reverb.
+
+### Feature engineering va selection
+- Engineering: vaqt feature'lari (kun, soat, dam olish kuni), matematik o'zgartirish (log, sqrt, binning), kombinatsiya (debt_to_income), matn feature'lari. Titanic'da: `family_size = sibsp + parch + 1`, `is_alone`, ismdan `title`, `fare_per_person`.
+- Selection:
+  - **Filter** (modelga bog'liq emas): Pearson, chi-kvadrat, ANOVA F-test, mutual information.
+  - **Wrapper** (modelni qayta-qayta o'qitadi): RFE, forward/backward selection, BORUTA.
+  - **Embedded** (o'qitish ichida): LASSO (L1), Ridge (L2), RF/GB importance.
+
+### Zamonaviy yondashuvlar
+- **Data-centric AI** (Andrew Ng): arxitekturani emas, ma'lumot sifatini iterativ yaxshilash (Cleanlab, Snorkel).
+- Sintetik ma'lumot: GAN/VAE (CTGAN), LLM, simulyatsiya, differensial maxfiylik.
+- Foundation model embeddinglari: matn — BERT, rasm — CLIP/ResNet, audio — Whisper; vektor DB (FAISS, Pinecone).
+- Ishonchli pipeline: avtomatik validatsiya, data contracts, feature store (Feast), data versioning (DVC, MLflow).
+
+### Bo'lish (splitting)
+80/20 yoki 70/30; balanssiz ma'lumotda **stratified**; vaqt qatorlarida **aralashtirmasdan xronologik**; k-fold cross-validation — ishonchliroq baho.
+
+Vositalar: pandas (< 1 GB), Polars (tez), Dask (1–100 GB), DuckDB (SQL), PySpark (100 GB+).
+
+---
+
+## 9. Nazoratsiz o'rganish (6.1, 6.2)
+
+**Notebooklar:** `K-Means.ipynb`, `PCA.ipynb`
+
+### K-Means
+- Centroid (masofa)ga asoslangan klasterlash. Maqsad: nuqtalar va ularning centroidi orasidagi **kvadrat masofalar yig'indisini (SSE)** minimallashtirish.
+- K-Means oldindan berilgan K ta klasterga bo'ladi; ierarxik klasterlash esa daraxtsimon tuzilma quradi.
+- **Algoritm:**
+  1. Tasodifiy K ta nuqtani boshlang'ich centroid sifatida tanlash.
+  2. Har nuqtani eng yaqin centroidga biriktirish.
+  3. Centroidlarni klasterdagi nuqtalarning **o'rtachasi** sifatida qayta hisoblash.
+  4. 2–3 ni yaqinlashguncha (centroidlar o'zgarmay qolguncha yoki maksimal iteratsiyagacha) takrorlash.
+- **Muammolar:** K ni tanlash; klasterlar o'lchami/zichligi har xil bo'lsa yomon; outlier'larga sezgir; tasodifiy boshlanish har safar boshqa natija beradi (notebookda seed = 11 va seed = 42 solishtiriladi).
+- **K-Means++** (boshlang'ich centroidlarni tanlash):
+  1. Birinchi centroid — tasodifiy nuqta.
+  2. Har nuqta uchun eng yaqin tanlangan centroidgacha masofa D(x).
+  3. Keyingi centroid **ehtimolligi D(x)² ga proporsional** holda tanlanadi.
+  4. K ta centroid tanlanguncha takrorlanadi.
+  - Slayd misoli: A(1,2) birinchi; D² = 0, 2, 20, 34, 100 (yig'indi 156) → E(9,8) ehtimolligi 100/156 = 0.641. Keyin min(D²) = 0, 2, 20, 18, 0 → keyingisi ehtimol C yoki D.
+  - Boshlanishi qimmatroq, lekin K-Means tezroq yaqinlashadi va klasterlar yaxshiroq.
+- **K ni tanlash — Elbow usuli:** x — K, y — SSE; egri "tirsak" hosil qilib, keyin tekislanadigan nuqta.
+
+### PCA (Principal Component Analysis)
+- O'lchamni kamaytirish: ko'p o'zgaruvchini kamroq o'zgaruvchiga, axborotning ko'p qismini saqlagan holda. Biroz aniqlik soddalik uchun qurbon qilinadi.
+- Bosh komponentalar — boshlang'ich o'zgaruvchilarning **chiziqli kombinatsiyalari**, o'zaro **korrelyatsiyasiz** (perpendikulyar). PC1 — **maksimal dispersiya** yo'nalishi, PC2 — undan keyingi va PC1 ga perpendikulyar va hokazo. p ta o'zgaruvchi → p ta komponenta.
+- Kamchilik: komponentalarni talqin qilish qiyin (real ma'nosi yo'q).
+- **Qadamlar:**
+  1. O'rtachani hisoblash va markazlashtirish: `X_c = X − X̄`
+  2. Kovariatsiya matritsasi: `Cov(x, y) = 1/(n − 1) Σ(xi − x̄)(yi − ȳ)`
+  3. Xos qiymatlar: `det(S − λI) = 0`
+  4. Xos vektorlar: `(S − λI)u = 0` (normallashtiriladi)
+  5. Proyeksiya: `PC1 = X_c · u₁` (eng katta λ ga mos vektor)
+
+**Slayd misoli:** X = [(4,11), (8,4), (13,5), (7,14)]
+- X̄ = (8, 8.5); S = [[14, −11], [−11, 23]]
+- λ = (37 ± √565)/2 → λ₁ ≈ 30.38, λ₂ ≈ 6.62
+- u₁ ≈ (0.557, −0.830)
+- PC1 = [−4.305, 3.736, 5.693, −5.124]
+
+Notebookda: 800 feature'li ma'lumot PCA bilan 50 ga kamaytirilib, SVM va RF aniqligi solishtiriladi. PCA `fit` ham faqat train'da!
+
+---
+
+## 10. Neyron tarmoqlar (7.1)
+
+**Notebook:** `Neural_Network.ipynb`
+
+### Perceptron
+`ŷ = g(w₀ + Σ xᵢwᵢ)` — kirishlar × og'irliklar → yig'indi + bias → nochiziqli aktivatsiya g.
+- Multi-output perceptron: har chiqish uchun alohida z.
+- Bir yashirin qatlamli tarmoq: `zᵢ = w₀,ᵢ⁽¹⁾ + Σ xⱼwⱼ,ᵢ⁽¹⁾`, `aᵢ = g(zᵢ)`, `ŷ = g(w⁽²⁾ᵀa + b⁽²⁾)`.
+- Ko'p qatlam (deep) = qatlamlarni ketma-ket ulash.
+
+### Loss funksiyalari
+- **Binary cross-entropy** — 0 va 1 orasidagi ehtimollik chiqaradigan modellar (tasnif): `J = −(1/m)Σ[y log ŷ + (1 − y) log(1 − ŷ)]`
+- **MSE** — uzluksiz chiqishli regressiya: `J = (1/m)Σ(ŷ − y)²`
+
+### O'qitish (gradient descent)
+1. Og'irliklarni **tasodifiy** initsializatsiya qilish.
+2. Yaqinlashguncha: gradientni hisoblash `∂J/∂W`; yangilash `W := W − α ∂J/∂W`.
+3. Og'irliklarni qaytarish.
+
+### Forward va backpropagation (2–2–1 tarmoq misoli)
+Forward:
+```
+a1 = g(x1·w11 + x2·w13 + b11)
+a2 = g(x1·w12 + x2·w14 + b12)     (slaydda w12 ikki marta yozilgan — to'g'risi w14)
+ŷ  = g(a1·w21 + a2·w22 + b2)
+```
+Backprop (MSE, `Loss = (ŷ − y)²`) — **zanjir qoidasi (chain rule)**:
+```
+∂L/∂ŷ   = 2(ŷ − y)
+∂L/∂w21 = ∂L/∂ŷ · ∂ŷ/∂w21
+∂L/∂w11 = ∂L/∂ŷ · ∂ŷ/∂a1 · ∂a1/∂w11
+```
+Keyin barcha 9 parametr bir vaqtda yangilanadi: `w := w − α·∂L/∂w`.
+
+Vektorli ko'rinish (notebookdan): `Z1 = XW1 + b1`, `ŷ = Z1W2 + b2`, `dL/dŷ = 2(ŷ − y)/m`, `dW2 = Z1ᵀ · dL/dŷ`.
+
+### Aktivatsiya funksiyalari
+| Funksiya | Formula | Diapazon | Izoh |
+|---|---|---|---|
+| Sigmoid | `1/(1 + e⁻ᶻ)` | (0, 1) | Ehtimollik chiqishi; katta |z| da gradient yo'qoladi |
+| Tanh | `(eᶻ − e⁻ᶻ)/(eᶻ + e⁻ᶻ)` | (−1, 1) | Nolga markazlashgan |
+| ReLU | `max(0, z)` | [0, ∞) | Tez, yashirin qatlamlarda standart; manfiylarda gradient 0 ("o'lik neyron") |
+| Leaky ReLU | `max(αz, z)`, α ≈ 0.01 | (−∞, ∞) | O'lik neyron muammosini kamaytiradi |
+
+**Nochiziqlilik nega kerak:** aktivatsiyasiz qatlamlar zanjiri bitta chiziqli funksiyaga teng (notebookdagi birinchi regressiya tarmog'ida aktivatsiya yo'q, shuning uchun u aslida chiziqli regressiya).
+
+### PyTorch'da
+```python
+class Net(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.hidden = nn.Linear(2, 10); self.act = nn.ReLU()
+        self.out = nn.Linear(10, 1);    self.sig = nn.Sigmoid()
+    def forward(self, x):
+        return self.sig(self.out(self.act(self.hidden(x))))
+
+criterion = nn.BCELoss()            # regressiyada nn.MSELoss()
+optimizer = optim.SGD(model.parameters(), lr=0.1)
+# o'qitish sikli: optimizer.zero_grad() → loss = criterion(model(X), y) → loss.backward() → optimizer.step()
+# baholash: model.eval(); with torch.no_grad(): ...
+```
+
+---
+
+## 11. CNN (9.1, 9.2)
+
+### Nima uchun CNN
+Rasmni bitta uzun vektorga yoyib, to'liq bog'langan (FC) tarmoqqa berish: parametrlar soni juda ko'p bo'ladi va fazoviy tuzilma yo'qoladi. CNN lokal filtrlar va og'irliklarni bo'lishish (weight sharing) orqali ishlaydi. Tarix: **AlexNet (Krizhevsky, Sutskever, Hinton, 2012)** ImageNet'da g'olib bo'lgan.
+
+Rasm: rangli — 3 kanal (R, G, B), har biri 8 bit (0–255); kulrang — 1 kanal.
+
+### Konvolyutsiya qatlami
+- Filtr (kernel) rasm ustida siljiydi, har joyda `W·x + b` (element bo'yicha ko'paytma + yig'indi) hisoblanadi → **feature map**.
+- Filtr chuqurligi kirish kanallari soniga teng (32×32×3 rasm uchun 5×5×3).
+- **Chiqish o'lchami:**
+
+  `W₂ = (W₁ − F + 2P)/S + 1`,  `H₂ = (H₁ − F + 2P)/S + 1`,  chuqurlik = K (filtrlar soni)
+
+- **Parametrlar soni:** `F·F·C·K + K` (og'irliklar + har filtrga bitta bias).
+- Misollar:
+  - 7×7, F = 3, S = 1 → 5×5; S = 2 → 3×3; S = 3 → **sig'maydi** ((7 − 3)/3 + 1 butun emas).
+  - 7×7, F = 3, S = 1, P = 1 → 7×7 (o'lcham saqlanadi).
+  - O'lchamni saqlash uchun S = 1 da `P = (F − 1)/2`: F = 3 → P = 1, F = 5 → P = 2, F = 7 → P = 3.
+  - 32×32×3, 10 ta 5×5 filtr, S = 1, P = 2 → **32×32×10**; parametrlar: (5·5·3 + 1)·10 = **760**.
+
+### Pooling qatlami
+- **Max pooling** — oynadagi maksimum; **average pooling** — o'rtacha.
+- **O'rganiladigan parametrlari yo'q**; fazoviy invariantlik beradi, o'lchamni kamaytiradi.
+- Chiqish: `W₂ = (W₁ − F)/S + 1`, kanallar soni **o'zgarmaydi**.
+- Misol (4×4, 2×2, S = 2): [[1,1,2,4],[5,6,7,8],[3,2,1,0],[1,2,3,4]] → max: [[6,8],[3,4]]; average: [[3.25, 5.25],[2, 2]].
+
+### Yengil (lightweight) CNN (9.2)
+- **Standart conv:** har filtr barcha kirish kanallarini ko'radi.
+- **Grouped conv** (`groups = g`): kanallar g guruhga bo'linadi, har guruh alohida konvolyutsiyalanadi → parametrlar ~g marta kam (AlexNet, ResNeXt).
+- **Depthwise separable conv:** (1) depthwise — har kanalga alohida filtr (`groups = kanallar soni`); (2) pointwise — 1×1 conv kanallarni aralashtiradi. MobileNet'ning asosi; parametr va hisoblash keskin kamayadi.
+  - Parametrlar (bias'siz): standart `F²·C_in·C_out`; depthwise separable `F²·C_in + C_in·C_out`.
+- **Batch Normalization:** har mini-batch ichida aktivatsiyalarni standartlashtiradi `(x − μ_batch)/σ_batch`, so'ng `γx + β` (γ, β o'rganiladi — tarmoq kerak bo'lsa standartlashtirishni "bekor qilishi" mumkin). O'qitishni tezlashtiradi va barqarorlashtiradi.
+
+---
+
+## 12. Object Detection (10.1)
+
+**Notebook:** `object_detection.ipynb` (Ultralytics YOLOv8)
+
+### Vazifalar ierarxiyasi
+- **Image classification** — rasmda nima bor.
+- **Classification + localization** — bitta obyekt + uning **bounding box**i.
+- **Object detection** — bir nechta obyekt, har birining sinfi va qutisi.
+- **Segmentatsiya** — piksel darajasida.
+
+### Lokalizatsiya uchun target vektor
+`y = [Pc, bx, by, bh, bw, c1, c2, c3]`
+- Pc — obyekt bormi (1/0); (bx, by) — markaz, bh, bw — balandlik/kenglik (rasm o'lchamiga nisbatan, (0,0) — yuqori chap, (1,1) — pastki o'ng); c1..c3 — sinflar (piyoda, mashina, mototsikl).
+- Loss: Pc = 1 bo'lsa barcha komponentlar bo'yicha kvadrat xato; **Pc = 0 bo'lsa faqat (ŷ₁ − y₁)²** (qolganlari "farqi yo'q"). Amalda: Pc uchun logistik loss, qutilar uchun MSE, sinflar uchun softmax.
+- **Landmark detection:** muhim nuqtalar koordinatalari (masalan, yuzda 68 nuqta, tanada pozitsiya nuqtalari).
+
+### Sliding windows
+Turli o'lchamdagi oynani rasm bo'ylab siljitib, har birini ConvNet'ga berish. Eng katta kamchiligi — **hisoblash narxi**. Konvolyutsion implementatsiyasi tezroq, lekin qutilar unchalik aniq emas.
+
+### IoU (Intersection over Union)
+`IoU = kesishma yuzasi / birlashma yuzasi`. Odatda **IoU ≥ 0.5** bo'lsa "to'g'ri". Ikki qutining ustma-ust tushish o'lchovi.
+
+### Non-Max Suppression (NMS)
+Bir obyektga tegishli takroriy qutilarni olib tashlaydi:
+1. Pc past qutilarni tashlash (masalan, Pc ≤ 0.6).
+2. Qutilar qolgan ekan: eng katta Pc'li qutini bashorat sifatida olish → u bilan **IoU ≥ 0.5** bo'lgan qolgan qutilarni tashlash.
+
+> Slaydda "IoU ≤ 0.5 ni tashlash" deb yozilgan — bu xato. Eng yaxshi quti bilan **ko'p** ustma-ust tushgan (IoU ≥ 0.5) qutilar tashlanadi.
+
+### Ikki toifa detektorlar
+| Two-stage | One-stage |
+|---|---|
+| (1) region proposal, (2) tasnif + qutini aniqlashtirish | Bir qadamda sinf + quti |
+| R-CNN, Fast R-CNN, Faster R-CNN, Mask R-CNN (+ segmentatsiya) | YOLO, SSD, RetinaNet |
+| Aniqroq, kichik obyektlarda yaxshi; sekinroq | Juda tez (real vaqt); tarixan biroz kam aniq |
+
+### Anchor boxes
+- Oldindan belgilangan o'lcham va **aspect ratio**ga ega to'rtburchaklar; o'qitishda **o'rganilmaydi**. Har bir grid katagida bir nechtasi.
+- Ground truth IoU'si **eng katta** bo'lgan anchor'ga biriktiriladi (slayd: IoU 0.75 / 0.80 / 0.45 → 2-anchor).
+- Model offset va masshtabni bashorat qiladi:
+  - `bx = σ(tx) + cx`, `by = σ(ty) + cy` (cx, cy — grid katagining yuqori chap burchagi)
+  - `bw = pw · e^(tw)`, `bh = ph · e^(th)` (pw, ph — anchor o'lchamlari)
+- Keyin: past confidence'li qutilar filtrlanadi, NMS qo'llanadi.
+- Foyda: ko'p masshtabli aniqlash, turli aspect ratio, prediksiyani soddalashtirish, bitta katakda bir nechta obyekt.
+- Ishlatilishi: SSD ("default boxes"), Faster R-CNN (RPN ichida), YOLOv2 va keyingilari.
+- **YOLO chiqish o'lchami:** `grid × grid × anchorlar × (5 + sinflar)`. Misol: 3×3 grid, 2 anchor, 3 sinf → **3×3×2×8**.
+- Anchor'siz: obyekt markazi tushgan katakka biriktiriladi; anchor bilan: markaz tushgan katak **va** eng katta IoU'li anchor.
+
+### R-CNN offsetlari
+- Bashorat: `bx = dx·w_p + x_p`, `by = dy·h_p + y_p`, `bw = w_p·e^(dw)`, `bh = h_p·e^(dh)`
+- O'qitish targeti: `dx = (bx − x_p)/w_p`, `dy = (by − y_p)/h_p`, `dw = log(bw/w_p)`, `dh = log(bh/h_p)`
+
+> Slaydda bh va bw formulalarida w va h almashib qolgan; yuqoridagi variant to'g'ri.
+
+### Segmentatsiya
+- **Semantic** — har pikselga sinf (barcha mashinalar bitta yorliq).
+- **Instance** — bir sinfdagi alohida obyektlarni ajratadi (Mashina A, B, C).
+- **Panoptic** — ikkalasining kombinatsiyasi (fon "stuff" + alohida obyektlar).
+- Usullar: thresholding, edge-based, region-based (region growing), DL (FCN, **U-Net**).
+- Freymvorklar: TensorFlow Detection API, Detectron2 (PyTorch). Odatiy yondashuv: pretrained modelni o'z ma'lumotingizda fine-tune qilish.
+
+### YOLO amaliyot (notebook)
+```python
+from ultralytics import YOLO
+model = YOLO("yolov8s.pt")
+results = model("my_image.jpg")
+for box in results[0].boxes: print(box.cls, box.conf, box.xyxy)
+# O'qitish: yolo task=detect mode=train model=yolov8n.pt data=data.yaml epochs=5 imgsz=416
+```
+`data.yaml`: train/val yo'llari, `nc` (sinflar soni), `names`. Papka: `images/{train,val}` va `labels/{train,val}` (har rasmga bitta .txt).
+
+---
+
+## 13. Formulalar varag'i
+
+```
+CHIZIQLI REGRESSIYA
+  h(x) = θᵀx = Xθ                         J = 1/(2m) Σ(h − y)²
+  θj := θj − α(1/m)Σ(h − y)xj             θ := θ − (α/m)Xᵀ(Xθ − y)
+  Normal equation: θ = (XᵀX)⁻¹Xᵀy
+  Ridge: J + λ/(2m) Σⱼ≥₁ θj²   (θ0 regulyarizatsiya qilinmaydi)
+
+LOGISTIK REGRESSIYA
+  g(z) = 1/(1 + e⁻ᶻ),  h = g(Xθ) = P(y=1|x)
+  J = −(1/m)Σ[y log h + (1 − y) log(1 − h)]    (θ=0 da J = 0.693)
+
+METRIKALAR
+  MSE = (1/m)Σ(ŷ − y)²   RMSE = √MSE   MAE = (1/m)Σ|ŷ − y|
+  R² = 1 − Σ(y − ŷ)²/Σ(y − ȳ)²
+  Acc = (TP + TN)/N   P = TP/(TP + FP)   R = TP/(TP + FN)   F1 = 2PR/(P + R)
+
+BAYES:  P(A|B) = P(B|A)P(A)/P(B)
+KNN:    Minkowski (Σ|xi − yi|ᵖ)^(1/p);  p=1 Manxetten, p=2 Evklid
+DT:     E = −Σ pᵢ log₂ pᵢ    IG = E(S) − Σ|Sv|/|S|·E(Sv)
+SVM:    w·x + b = 0;   yᵢ(w·xᵢ + b) ≥ 1;   margin = 2/‖w‖;   min ½‖w‖²
+        soft: ½‖w‖² + C Σ max(0, 1 − yᵢ(wᵀxᵢ + b))
+        poly: (γxᵀz + r)ᵈ     RBF: exp(−γ‖x − z‖²)
+SCALING: MinMax (x − min)/(max − min);  Z (x − μ)/σ;  Robust (x − Q2)/(Q3 − Q1)
+IQR:    [Q1 − 1.5·IQR, Q3 + 1.5·IQR]    Z-score: |z| > 3
+K-MEANS: SSE = Σ‖x − μ_c‖²;  K-Means++: P(x) ∝ D(x)²
+PCA:    Cov = 1/(n − 1) Σ(xi − x̄)(yi − ȳ);  det(S − λI) = 0;  PC = X_c·u
+NN:     BCE (tasnif), MSE (regressiya);  W := W − α ∂J/∂W
+CNN:    out = (W − F + 2P)/S + 1;   params = F²·C·K + K;   pool: (W − F)/S + 1, 0 param
+YOLO:   bx = σ(tx) + cx;  bw = pw·e^(tw);   chiqish = S×S×A×(5 + C)
+IoU = kesishma/birlashma;  NMS: eng katta Pc ni olib, IoU ≥ 0.5 bo'lganlarini tashlash
+```
+
+---
+
+## 14. O'qish rejasi
+
+| Kun | Mavzu | Amaliyot |
+|---|---|---|
+| 1 | §1–2: AI, ML turlari, chiziqli regressiya, GD, normal tenglama | `linear_regression.ipynb` — GD ni qo'lda yozing; `polynomial_regression_numpy.ipynb` |
+| 2 | §3–4: logistik regressiya, OvA, regulyarizatsiya, metrikalar | `logistic_regression.ipynb`, `Evaluating_ML_Models.ipynb` — confusion matrix'ni qo'lda hisoblang |
+| 3 | §5–6: Naive Bayes, KNN, Decision Tree, Random Forest | Play Tennis uchun IG ni qog'ozda hisoblang; NB uy vazifasini yeching |
+| 4 | §7: SVM, kernel, C va γ | `SVM.ipynb`, `kernel_svm_from_scratch.ipynb` — C va γ ni o'zgartirib kuzating |
+| 5 | §8: ma'lumot tayyorlash | `titanic_data_preparation.ipynb` — har bosqich aniqlikka qanday ta'sir qilishini yozib oling |
+| 6 | §9: K-Means, K-Means++, PCA | `K-Means.ipynb`, `PCA.ipynb` — PCA misolini qo'lda yeching |
+| 7 | §10–11: NN, backprop, aktivatsiyalar, CNN o'lcham/parametr hisobi | `Neural_Network.ipynb` |
+| 8 | §12: detection, IoU, NMS, anchor, YOLO, segmentatsiya | `object_detection.ipynb` |
+| 9 | Formulalar varag'ini yoddan yozish + imtihon namunasini vaqt bilan yechish | `Imtihon_savollari_namuna.md` |
+
+**Imtihonda eng ko'p xato qilinadigan joylar:**
+1. Scaler/SMOTE ni test'ga ham `fit` qilish (data leakage).
+2. Precision va recall formulalarini almashtirib yuborish.
+3. Gradient descentda θ'larni bir vaqtda emas, ketma-ket yangilash.
+4. CNN parametrlarida bias'ni yoki kirish kanallari (C) ni unutish.
+5. Pooling'ni parametrga ega deb hisoblash (parametrlari 0).
+6. Katta C → keng margin deb o'ylash (aslida tor margin).
+7. Tartibsiz kategoriyaga label encoding qo'llash.
+8. KNN va K-Means ni adashtirish: KNN — supervised tasnif (k — qo'shnilar soni), K-Means — unsupervised klasterlash (K — klasterlar soni).
