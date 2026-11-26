@@ -1,0 +1,55 @@
+# AI-course — Sun'iy intellekt (SOC4040)
+
+Inha University in Tashkent'dagi **Artificial Intelligence (SOC4040)** kursining materiallari: ma'ruza slaydlari, Jupyter notebooklar, o'zbek tilidagi mustaqil o'rganish qo'llanmasi va imtihonga tayyorlanish uchun savollar.
+
+## Nimadan boshlash kerak
+
+| Fayl | Nima uchun |
+|---|---|
+| [Qollanma_AI_kursi.md](Qollanma_AI_kursi.md) | Barcha mavzular bo'yicha qo'llanma: formulalar, slayddagi ishlangan misollar, formulalar varag'i va 9 kunlik o'qish rejasi |
+| [Imtihon_savollari_namuna.md](Imtihon_savollari_namuna.md) | 56 savollik imtihon namunasi (100 ball), izohli javoblar kaliti bilan |
+| [imtihon_mashqi.html](imtihon_mashqi.html) | Shu imtihonning interaktiv varianti: testlar avtomatik tekshiriladi, ball va 120 daqiqalik taymer bor. Faylni yuklab olib brauzerda oching |
+
+## Mavzular va materiallar
+
+| № | Mavzu | Ma'ruza | Notebook |
+|---|---|---|---|
+| 1 | AI ga kirish | `1.1. Intro to AI.pdf` | — |
+| 2 | Mashina o'rganishi, chiziqli regressiya, gradient descent | `1.2. Intro to Machine Learning.pdf` | `linear_regression.ipynb` |
+| 3 | Ko'p o'zgaruvchili va polinomial regressiya, normal tenglama | `2.1. Intro to Machine Learning.pdf` | `polynomial_regression_numpy.ipynb` |
+| 4 | Logistik regressiya, One-vs-All, regulyarizatsiya | `2.2. Logistic Regression.pdf` | `logistic_regression.ipynb` |
+| 5 | Modellarni baholash metrikalari | `3.1. Evaluating Learning Algorithms.pdf` | `Evaluating_ML_Models.ipynb` |
+| 6 | Naive Bayes va KNN | `3.2. Naive Bayes and KNN.pdf` | — |
+| 7 | Decision Tree va Random Forest | `4.1. Machine Learning Decision Tree.pdf` | — |
+| 8 | Support Vector Machine, kernel trick | `4.2. Machine Learning Support Vector Machine.pdf` | `SVM.ipynb`, `kernel_svm_from_scratch.ipynb` |
+| 9 | Ma'lumotlarni tayyorlash | `5.2 Data preparation fo ML models.pdf` | `titanic_data_preparation.ipynb` |
+| 10 | K-Means, K-Means++ | `6.1. Machine Learning Unsupervised Learning-1.pdf` | `K-Means.ipynb` |
+| 11 | PCA | `6.2. Machine Learning Unsupervised Learning-2.pdf` | `PCA.ipynb` |
+| 12 | Neyron tarmoqlar, backpropagation | `7.1. Deep Learning (DNN).pdf` | `Neural_Network.ipynb` |
+| 13 | CNN, yengil CNN, BatchNorm | `9.1. Deep Learning (CNN).pdf`, `9.2. Lightweight CNN.pptx` | — |
+| 14 | Object detection, YOLO, segmentatsiya | `10.1. Object Detaction.pdf` | `object_detection.ipynb` |
+
+`1.2` va `2.1` ma'ruzalarining `.pptx` fayllari PDF variantlari bilan bir xil.
+
+## Notebooklarni ishga tushirish
+
+Python 3.10+ kerak. Asosiy kutubxonalar:
+
+```bash
+pip install numpy pandas matplotlib seaborn scikit-learn jupyter
+```
+
+Qo'shimcha kutubxonalar:
+- `Neural_Network.ipynb` uchun `torch`
+- `titanic_data_preparation.ipynb` uchun `imbalanced-learn`
+- `object_detection.ipynb` uchun `ultralytics`
+
+```bash
+jupyter notebook
+```
+
+`Neural_Network.ipynb` oxiridagi misol `Bin_packing.csv` faylini, `object_detection.ipynb` esa o'z rasmingizni va `Fruits_detection/` datasetini kutadi. Bu fayllar repoda yo'q.
+
+## Eslatma
+
+Ma'ruza slaydlari kurs o'qituvchisi Dr. Oybek Eraliev'ga tegishli. Qo'llanma va imtihon savollari shu slaydlar va notebooklar asosida mustaqil o'rganish uchun tuzilgan. Qo'llanmada slaydlardagi bir nechta xato (R² formulasi, NMS qoidasi, R-CNN offsetlari) to'g'rilangan holda berilgan.
