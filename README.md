@@ -1,14 +1,14 @@
 # AI-course — Sun'iy intellekt (SOC4040)
 
-Inha University in Tashkent'dagi **Artificial Intelligence (SOC4040)** kursining materiallari: ma'ruza slaydlari, Jupyter notebooklar, o'zbek tilidagi mustaqil o'rganish qo'llanmasi va imtihonga tayyorlanish uchun savollar.
+Inha University in Tashkent'dagi **Artificial Intelligence (SOC4040)** kursining materiallari: ma'ruza slaydlari, Jupyter notebooklar (shu jumladan NLP), uy vazifasi yo'riqnomasi, o'zbek tilidagi mustaqil o'rganish qo'llanmasi va imtihonga tayyorlanish uchun savollar.
 
 ## Nimadan boshlash kerak
 
 | Fayl | Nima uchun |
 |---|---|
-| [Qollanma_AI_kursi.md](Qollanma_AI_kursi.md) | Barcha mavzular bo'yicha qo'llanma: formulalar, slayddagi ishlangan misollar, formulalar varag'i va 9 kunlik o'qish rejasi |
-| [Imtihon_savollari_namuna.md](Imtihon_savollari_namuna.md) | 56 savollik imtihon namunasi (100 ball), izohli javoblar kaliti bilan |
-| [Interaktiv imtihon mashqi](https://komilovshayxnazar.github.io/AI-course/imtihon_mashqi.html) | Shu imtihonning interaktiv varianti: testlar avtomatik tekshiriladi, ball va 120 daqiqalik taymer bor (manba: `imtihon_mashqi.html`) |
+| [Qollanma_AI_kursi.md](Qollanma_AI_kursi.md) | Barcha mavzular bo'yicha qo'llanma: formulalar, slayddagi ishlangan misollar, NLP va tokenizatsiya bo'limi, Homework 2 qoidalari, formulalar varag'i va 10 kunlik o'qish rejasi |
+| [Imtihon_savollari_namuna.md](Imtihon_savollari_namuna.md) | 68 savollik imtihon namunasi (122 ball, shundan NLP — 12 savol), izohli javoblar kaliti bilan |
+| [Interaktiv imtihon mashqi](https://komilovshayxnazar.github.io/AI-course/imtihon_mashqi.html) | Shu imtihonning interaktiv varianti: testlar avtomatik tekshiriladi, ball va 145 daqiqalik taymer bor (manba: `imtihon_mashqi.html`) |
 
 ## Mavzular va materiallar
 
@@ -28,6 +28,11 @@ Inha University in Tashkent'dagi **Artificial Intelligence (SOC4040)** kursining
 | 12 | Neyron tarmoqlar, backpropagation | `7.1. Deep Learning (DNN).pdf` | `Neural_Network.ipynb` |
 | 13 | CNN, yengil CNN, BatchNorm | `9.1. Deep Learning (CNN).pdf`, `9.2. Lightweight CNN.pptx` | — |
 | 14 | Object detection, YOLO, segmentatsiya | `10.1. Object Detaction.pdf` | `object_detection.ipynb` |
+| 15 | Matnni tozalash, stemming/lemmatizatsiya, one-hot | — | `NLP codes/Text_Preprocessing.ipynb` |
+| 16 | Tvit sentiment tahlili: BoW, TF-IDF, GloVe, BERT embedding | — | `NLP codes/Sentiment_Analysis_of_Tweets.ipynb` |
+| 17 | LLM tokenizatsiyasi: byte-level BPE, WordPiece, Unigram LM, SentencePiece | — | `NLP codes/Tokenization_Hands_On.ipynb` |
+
+**Uy vazifasi:** `Homework-2_Guidelines_AI-IUT-Fall-2026-version-3.docx.pdf` — Tiny ImageNet'da CNN'ni noldan o'qitish (accuracy + macro F1). Qisqacha mazmuni qo'llanmaning 14-bo'limida.
 
 `1.2` va `2.1` ma'ruzalarining `.pptx` fayllari PDF variantlari bilan bir xil.
 
@@ -43,12 +48,13 @@ Qo'shimcha kutubxonalar:
 - `Neural_Network.ipynb` uchun `torch`
 - `titanic_data_preparation.ipynb` uchun `imbalanced-learn`
 - `object_detection.ipynb` uchun `ultralytics`
+- `NLP codes/` notebooklari uchun `nltk` (`twitter_samples`, `stopwords`, `wordnet`, `punkt_tab` ma'lumotlari notebook ichida yuklanadi), `transformers` va `torch` (BERT embedding), `regex`; ixtiyoriy tekshiruv uchun `tokenizers` va `sentencepiece`
 
 ```bash
 jupyter notebook
 ```
 
-`Neural_Network.ipynb` oxiridagi misol `Bin_packing.csv` faylini, `object_detection.ipynb` esa o'z rasmingizni va `Fruits_detection/` datasetini kutadi. Bu fayllar repoda yo'q.
+`Neural_Network.ipynb` oxiridagi misol `Bin_packing.csv` faylini, `object_detection.ipynb` o'z rasmingizni va `Fruits_detection/` datasetini, `Sentiment_Analysis_of_Tweets.ipynb` esa GloVe vektorlari faylini (`glove.6B.50d.txt`, https://nlp.stanford.edu/projects/glove/) kutadi. Bu fayllar repoda yo'q.
 
 ## Eslatma
 

@@ -1,16 +1,18 @@
 # Imtihon savollari namunasi — Sun'iy intellekt (SOC4040)
 
-Savollar kurs ma'ruzalari (1.1–10.1) va notebooklar asosida tuzilgan. Ular imtihonda odatda uchraydigan uch turni qamrab oladi: test, hisoblash va nazariy/kod.
+Savollar kurs ma'ruzalari (1.1–10.1), notebooklar va NLP notebooklari (`NLP codes/`) asosida tuzilgan. Ular imtihonda odatda uchraydigan uch turni qamrab oladi: test, hisoblash va nazariy/kod.
 
-**Tavsiya etilgan vaqt:** 120 daqiqa. Avval o'zingiz yeching, keyin oxiridagi **Javoblar kaliti** bilan tekshiring.
+**Tavsiya etilgan vaqt:** 145 daqiqa. Avval o'zingiz yeching, keyin oxiridagi **Javoblar kaliti** bilan tekshiring.
 
 | Qism | Tur | Savollar | Ball |
 |---|---|---|---|
-| A | Test (bitta to'g'ri javob) | 30 | 30 × 1 = 30 |
-| B | Hisoblash masalalari | 14 | 14 × 3 = 42 |
-| C | Qisqa nazariy javob | 8 | 8 × 2 = 16 |
-| D | Kod bilan ishlash | 4 | 4 × 3 = 12 |
-| | **Jami** | | **100** |
+| A | Test (bitta to'g'ri javob) | 36 | 36 × 1 = 36 |
+| B | Hisoblash masalalari | 17 | 17 × 3 = 51 |
+| C | Qisqa nazariy javob | 10 | 10 × 2 = 20 |
+| D | Kod bilan ishlash | 5 | 5 × 3 = 15 |
+| | **Jami** | | **122** |
+
+NLP bo'yicha savollar: A31–A36, B15–B17, C9–C10, D5. Faqat NLP'ni takrorlamoqchi bo'lsangiz, shularni alohida yeching.
 
 ---
 
@@ -148,6 +150,36 @@ a) F² ta  b) F²·C ta  c) 0 ta  d) Faqat bias
 **A30.** Quyidagilardan qaysi biri **one-stage** detektor?
 a) Faster R-CNN  b) Mask R-CNN  c) YOLO  d) R-CNN
 
+**A31.** WordPiece tokenizatori o'qitishda qaysi juftlikni birlashtiradi?
+a) Eng ko'p uchraydigan qo'shni juftlikni
+b) count(ab) / (count(a) · count(b)) balli eng yuqori juftlikni
+c) Olib tashlanganda korpus yo'qotishini eng kam oshiradigan juftlikni
+d) Tasodifiy juftlikni
+
+**A32.** Nima uchun byte-level BPE (GPT-2) da `[UNK]` token kerak emas?
+a) Lug'ati juda katta (1 mln token)
+b) Boshlang'ich lug'at 256 baytdan iborat, har qanday matn baytlar ketma-ketligi
+c) Noma'lum so'zlar matndan o'chiriladi
+d) Viterbi algoritmi noma'lum so'zni eng yaqin so'zga almashtiradi
+
+**A33.** Unigram LM tokenizatori qanday o'qitiladi?
+a) Kichik lug'atdan boshlab juftliklarni birlashtirib o'stiriladi
+b) Katta lug'atdan boshlab yo'qotishni eng kam oshiradigan tokenlar olib tashlanadi
+c) Matn faqat bo'shliqlar bo'yicha bo'linadi
+d) BERT modeli yordamida
+
+**A34.** SentencePiece'dagi `▁` (U+2581) belgisi nimani bildiradi?
+a) So'z ichidagi davom bo'lagini (`##` kabi)
+b) Bo'shliqni, ya'ni yangi so'z boshini
+c) Noma'lum belgini
+d) Gap oxirini
+
+**A35.** Porter stemmer `studies` so'zini nimaga aylantiradi?
+a) study  b) studi  c) studies  d) stud
+
+**A36.** Klassik IDF = log(N / df(t)) bo'lsa, korpusdagi **barcha** hujjatlarda uchraydigan so'zning IDF qiymati:
+a) 1  b) 0  c) N  d) cheksiz
+
 ---
 
 ## B qism. Hisoblash masalalari
@@ -217,6 +249,21 @@ b) Q1 = 10, Q3 = 20. IQR chegaralarini toping. {−8, 0, 34, 40} dan qaysilari o
 c) Nuqtalar (1,1), (2,1), (8,8), (9,8); boshlang'ich centroidlar (1,1) va (9,8). Bir iteratsiyadan keyingi centroidlar va SSE?
 d) PCA misolida (X = [(4,11), (8,4), (13,5), (7,14)]) xos qiymatlar λ₁ ≈ 30.38, λ₂ ≈ 6.62. PC1 dispersiyaning necha foizini tushuntiradi?
 
+**B15. BPE va WordPiece.** Korpus (so'z: chastota): `hug`: 10, `pug`: 5, `pun`: 12, `bun`: 4, `hugs`: 5. So'zlar belgilarga bo'lingan, bo'shliq belgisi ishlatilmaydi.
+a) Belgi darajasidagi BPE: birinchi **uchta** merge'ni va ularning sonini toping.
+b) WordPiece (`hug` → `h ##u ##g`): birinchi iteratsiyadagi barcha juftliklar ballini hisoblang. Qaysi juftlik birlashtiriladi? BPE tanlovidan farqi nimada?
+c) WordPiece lug'ati: `b, h, p, ##g, ##n, ##s, ##u, ##gs, hu, hug`. Greedy longest-match bilan `hugs`, `bugs`, `mug` so'zlarini tokenlang.
+
+**B16. BoW va TF-IDF.** Uch hujjat: d1 = "good movie", d2 = "bad movie", d3 = "good good plot". Lug'at tartibi: [bad, good, movie, plot].
+a) Har hujjatning Bag of Words vektorini yozing.
+b) Har so'z uchun IDF = ln(N / df) ni hisoblang.
+c) d3 ning TF-IDF vektorini (TF = xom son) toping. d3 da qaysi so'z eng katta vaznga ega va nega?
+
+**B17. Unigram LM, Viterbi.** Token ehtimolliklari: h 0.05, u 0.20, g 0.10, s 0.10, hu 0.05, ug 0.15, gs 0.05, hug 0.10 (ln ishlating).
+a) `hugs` ning barcha 6 ta segmentatsiyasi ehtimolini toping. Eng yaxshisi qaysi, uning −ln P qiymati?
+b) Korpus: `hugs` × 4, `hug` × 6. Korpus yo'qotishi L = Σ chastota · (−ln P(x*)) ni hisoblang.
+c) `hug` tokeni lug'atdan olib tashlansa (qolgan ehtimolliklar o'zgarmaydi deb oling), yangi eng yaxshi segmentatsiyalar va L qancha oshadi? Bu son Unigram o'qitishida nima uchun kerak?
+
 ---
 
 ## C qism. Qisqa nazariy savollar (2–5 gap)
@@ -236,6 +283,10 @@ d) PCA misolida (X = [(4,11), (8,4), (13,5), (7,14)]) xos qiymatlar λ₁ ≈ 30
 **C7.** Backpropagation'da zanjir qoidasi qanday ishlatiladi? ∂L/∂w₁₁ ni 2–2–1 tarmoq uchun zanjir ko'rinishida yozing.
 
 **C8.** Two-stage va one-stage detektorlarni solishtiring (har biriga misol, afzallik, kamchilik). Anchor box nima va nima uchun kerak?
+
+**C9.** BPE, WordPiece va Unigram LM tokenizatorlarini solishtiring: o'qitish yo'nalishi, tanlash mezoni va yangi matnni tokenlash (inference) usuli. SentencePiece ular bilan qanday bog'liq?
+
+**C10.** Tvit sentiment notebookida bitta Logistic Regression one-hot vektorlar bilan **99.7%**, TF-IDF bilan esa **75.7%** accuracy oldi. Bu farqning asosiy sababi nima? Undan qanday xulosa chiqarish kerak?
 
 ---
 
@@ -289,6 +340,20 @@ b) Qaysi loss funksiyasi mos: `nn.MSELoss` yoki `nn.BCELoss`? Nega?
 c) O'qitish siklidagi to'rtta asosiy qadamni (PyTorch funksiyalari bilan) yozing.
 d) Bashorat paytida `model.eval()` va `torch.no_grad()` nima uchun ishlatiladi?
 
+**D5.** Tvit sentiment tasnifi uchun kod:
+```python
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.neighbors import KNeighborsClassifier
+vec = TfidfVectorizer(lowercase=True, stop_words='english')
+X = vec.fit_transform(tweets)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+model = KNeighborsClassifier().fit(X_train, y_train)
+```
+a) Kodda data leakage bor. Qayerda va qanday tuzatiladi?
+b) KNN taxminan 0.52 accuracy berdi (deyarli tasodifiy). Nega? Qaysi model mosroq?
+c) `TweetTokenizer(preserve_case=False, strip_handles=True, reduce_len=True)` uchta parametrining har biri nima qiladi?
+d) Tvitdagi havolalarni (`http://...` yoki `https://...`) o'chiradigan `re.sub` qatorini yozing.
+
 ---
 ---
 
@@ -328,6 +393,12 @@ d) Bashorat paytida `model.eval()` va `torch.no_grad()` nima uchun ishlatiladi?
 | A28 | b | Chiziqli funksiyalar kompozitsiyasi — chiziqli funksiya |
 | A29 | c | Pooling faqat max/o'rtacha oladi |
 | A30 | c | YOLO, SSD, RetinaNet — one-stage |
+| A31 | b | (a) — BPE, (c) — Unigram |
+| A32 | b | 256 bayt hamma narsani qoplaydi; `é` ham `Ã ©` bo'lib kodlanadi |
+| A33 | b | Unigram lug'atni kichraytiradi (pruning) |
+| A34 | b | Bo'shliq ko'rinadigan belgiga aylanadi, shuning uchun dekodlash yo'qotishsiz |
+| A35 | b | Stemming haqiqiy so'z bermasligi mumkin; lemmatizatsiya `study` beradi |
+| A36 | b | log(N/N) = log 1 = 0 |
 
 ## B qism
 
@@ -392,6 +463,26 @@ b) IQR = 10; chegaralar [10 − 15, 20 + 15] = **[−5, 35]**. Outlier'lar: **�
 c) (1,1), (2,1) → 1-klaster; (8,8), (9,8) → 2-klaster. Yangi centroidlar: **(1.5, 1)** va **(8.5, 8)**. SSE = 4·0.5² = **1.0**.
 d) 30.38/(30.38 + 6.62) = 30.38/37 ≈ **82.1%**.
 
+**B15.**
+a) Juftliklar: u+g = 10 + 5 + 5 = 20, p+u = 17, u+n = 16, h+u = 15, g+s = 5, b+u = 4.
+1-merge: **u + g → ug (20)**. Endi: u+n = 16, h+ug = 15, p+u = 12 (faqat `pun`), p+ug = 5, ug+s = 5.
+2-merge: **u + n → un (16)**. Endi: h+ug = 15, p+un = 12, b+un = 4, p+ug = 5.
+3-merge: **h + ug → hug (15)**.
+b) Birliklar soni: h 15, p 17, b 4, ##u 36, ##g 20, ##n 16, ##s 5.
+h+##u = 15/(15·36) = 0.0278; p+##u = 17/(17·36) = 0.0278; b+##u = 4/(4·36) = 0.0278; ##u+##g = 20/(36·20) = 0.0278; ##u+##n = 16/(36·16) = 0.0278; **##g+##s = 5/(20·5) = 0.05** → **##gs** birlashtiriladi.
+BPE eng ko'p juftlikni (u+g, 20) tanlaydi; WordPiece esa qismlari alohida kam uchraydigan juftlikni tanlaydi: `##s` faqat `##g` dan keyin keladi.
+c) `hugs` → `hug` (eng uzun prefiks), qolgan `s` → **[hug, ##s]**. `bugs` → `b`, keyin `##ugs` va `##ug` yo'q → `##u`, keyin `##gs` → **[b, ##u, ##gs]**. `mug` → `m` lug'atda yo'q → **[UNK]** (butun so'z).
+
+**B16.**
+a) d1 = [0, 1, 1, 0], d2 = [1, 0, 1, 0], d3 = [0, 2, 0, 1].
+b) N = 3. df: bad 1, good 2, movie 2, plot 1. IDF: bad = ln 3 ≈ **1.099**, good = ln 1.5 ≈ **0.405**, movie ≈ **0.405**, plot ≈ **1.099**.
+c) d3 = [0, 2·0.405, 0, 1·1.099] = **[0, 0.811, 0, 1.099]**. `good` ikki marta kelsa ham, `plot` kattaroq vazn oladi: u faqat bitta hujjatda bor, ya'ni d3 ni boshqalardan yaxshiroq ajratadi.
+
+**B17.**
+a) hug|s = 0.10·0.10 = **0.01** (−ln = **4.605**, eng yaxshi); hu|gs = 0.0025; h|ug|s = 0.00075; h|u|gs = 0.0005; hu|g|s = 0.0005; h|u|g|s = 0.0001.
+b) `hug` → `hug`, −ln 0.10 = 2.303. L = 4·4.605 + 6·2.303 = 18.42 + 13.82 ≈ **32.24**.
+c) `hugs` → hu|gs (−ln 0.0025 = 5.991); `hug` → h|ug (−ln 0.0075 = 4.893). L = 4·5.991 + 6·4.893 ≈ 23.97 + 29.36 = **53.32**, ya'ni **≈ 21.09** ga oshadi. Bu tokenning **balli**: Unigram har iteratsiyada balli eng kichik tokenlarni olib tashlaydi. `hug` balli katta, demak u lug'atda qoladi.
+
 ## C qism (namuna javoblar)
 
 **C1.** Underfitting — **yuqori bias**: model juda sodda, train'da ham, test'da ham yomon. Yechim: murakkabroq model / ko'proq feature (polinom darajasini oshirish), λ ni kamaytirish. Overfitting — **yuqori variance**: train'da a'lo, yangi ma'lumotda yomon. Yechim: regulyarizatsiya (L1/L2), feature sonini kamaytirish, ko'proq ma'lumot / augmentatsiya, daraxtni pruning, KNN da k ni oshirish, Random Forest.
@@ -410,6 +501,10 @@ d) 30.38/(30.38 + 6.62) = 30.38/37 ≈ **82.1%**.
 `∂L/∂w₁₁ = ∂L/∂ŷ · ∂ŷ/∂a₁ · ∂a₁/∂w₁₁`, bunda `∂L/∂ŷ = 2(ŷ − y)` (MSE uchun). Keyin barcha og'irliklar `w := w − α·∂L/∂w` bilan yangilanadi.
 
 **C8.** Two-stage (R-CNN, Fast/Faster R-CNN, Mask R-CNN): avval region proposal, keyin tasnif + qutini aniqlashtirish; aniqroq, kichik obyektlarda yaxshi, lekin sekin. One-stage (YOLO, SSD, RetinaNet): bir o'tishda sinf + quti; real vaqtda tez, tarixan biroz kam aniq. **Anchor box** — oldindan belgilangan o'lcham va aspect ratio'li quti (o'qitishda o'rganilmaydi); model undan offset/masshtabni bashorat qiladi. Bu turli shakl/o'lchamdagi obyektlarni va bitta katakdagi bir nechta obyektni aniqlashni osonlashtiradi.
+
+**C9.** **BPE**: belgilardan (GPT-2 da 256 baytdan) boshlab, eng ko'p uchraydigan qo'shni juftlikni birlashtirib lug'atni o'stiradi; inference'da merge'lar o'rganilgan tartibda qo'llanadi. **WordPiece** (BERT): xuddi shunday o'stiradi, lekin juftlikni count(ab)/(count(a)·count(b)) balli bo'yicha tanlaydi; so'z ichidagi bo'laklar `##` bilan belgilanadi; inference'da faqat lug'at saqlanadi va **greedy longest-match** ishlatiladi, mos kelmasa so'z `[UNK]`. **Unigram LM**: katta lug'atdan boshlab, olib tashlanganda korpus yo'qotishini eng kam oshiradigan tokenlarni o'chirib lug'atni kichraytiradi; inference'da **Viterbi** eng ehtimolli segmentatsiyani topadi (o'qitishda P(x)^α bo'yicha sampling — subword regularization). **SentencePiece** — alohida algoritm emas, BPE yoki Unigram'ni xom matnda ishlatadigan toolkit: NFKC, bo'shliq → `▁`, yo'qotishsiz dekodlash, byte fallback.
+
+**C10.** Dataset emotikonlar bo'yicha belgilangan: ijobiy tvitlarda `:)`, salbiylarda `:(` bor. One-hot uchun ishlatilgan tokenizator qavslarni token sifatida saqlaydi, model esa amalda faqat qavsga qarab javob beradi. `TfidfVectorizer`ning standart `token_pattern` i tinish belgilarini tashlab yuboradi, shuning uchun TF-IDF modeli haqiqiy so'zlardan o'rganishga majbur — bu qiyinroq vazifa. Xulosa: natijadagi farq encoding usulidan emas, **tokenizator nima saqlab qolganidan** kelib chiqyapti. Yorliq bilan bevosita bog'liq belgilarni (label leakage) tekshirish, usullarni bir xil tokenizatsiya bilan solishtirish kerak.
 
 ## D qism
 
@@ -442,3 +537,9 @@ loss.backward()                  # backpropagation
 optimizer.step()                 # og'irliklarni yangilash
 ```
 d) `model.eval()` — modelni baholash rejimiga o'tkazadi (Dropout/BatchNorm o'qitishdagidek ishlamaydi); `torch.no_grad()` — gradient hisoblamaydi, xotira va vaqtni tejaydi.
+
+**D5.**
+a) `fit_transform` bo'lishdan **oldin** butun ma'lumotga qilingan: lug'at va IDF test tvitlarini ham ko'rgan. Tuzatish: avval `train_test_split(tweets, y, ...)`, keyin `X_train = vec.fit_transform(tw_train)`, `X_test = vec.transform(tw_test)`.
+b) TF-IDF vektorlari minglab o'lchamli va juda siyrak; bunday fazoda masofalar deyarli bir xil bo'lib qoladi (o'lchovlilik la'nati), eng yaqin qo'shnilar ma'nosiz. Chiziqli modellar mosroq: Logistic Regression, Multinomial Naive Bayes yoki linear SVM (notebookda ~0.75).
+c) `preserve_case=False` — hammasini kichik harfga o'tkazadi; `strip_handles=True` — `@username` larni olib tashlaydi; `reduce_len=True` — 3 tadan ortiq takrorlangan harfni 3 taga qisqartiradi (`soooooo` → `sooo`).
+d) `tweet = re.sub(r'https?:\/\/.*[\r\n]*', '', tweet)` (yoki soddaroq `re.sub(r'https?://\S+', '', tweet)`).

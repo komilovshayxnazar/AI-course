@@ -83,14 +83,14 @@ textarea{width:100%;box-sizing:border-box;min-height:70px;resize:vertical;font-f
 <div class="wrap">
   <header class="top">
     <h1>SOC4040 imtihon mashqi</h1>
-    <p class="lede">Sun'iy intellekt kursi bo'yicha 56 ta savol, 100 ball. A qismidagi testlar avtomatik tekshiriladi. B, C va D qismlarida yechimni yozasiz, javobni ochasiz va o'zingizni baholaysiz. Javoblaringiz shu brauzerda saqlanadi.</p>
+    <p class="lede">Sun'iy intellekt kursi bo'yicha 68 ta savol, 122 ball (NLP savollari: A31–A36, B15–B17, C9–C10, D5). A qismidagi testlar avtomatik tekshiriladi. B, C va D qismlarida yechimni yozasiz, javobni ochasiz va o'zingizni baholaysiz. Javoblaringiz shu brauzerda saqlanadi.</p>
   </header>
 
   <div class="strip" role="region" aria-label="Ball va vaqt">
     <div class="strip-in">
       <div class="score" id="score"></div>
       <div class="tools">
-        <span class="timer" id="timer" aria-live="off">120:00</span>
+        <span class="timer" id="timer" aria-live="off">145:00</span>
         <button class="btn" id="timerBtn" type="button">Taymerni boshlash</button>
         <button class="btn" id="resetBtn" type="button">Qaytadan</button>
       </div>
@@ -107,24 +107,24 @@ textarea{width:100%;box-sizing:border-box;min-height:70px;resize:vertical;font-f
   </nav>
 
   <section class="part" id="qism-a">
-    <div class="part-h"><h2>A qism. Test</h2><span class="meta">30 savol × 1 ball</span>
+    <div class="part-h"><h2>A qism. Test</h2><span class="meta">36 savol × 1 ball</span>
       <div class="act"><button class="btn primary" id="checkA" type="button">Testni tekshirish</button></div></div>
     <label class="opt-row"><input type="checkbox" id="instant"> Har bir javobni darhol tekshirish</label>
     <div id="listA"></div>
   </section>
 
   <section class="part" id="qism-b">
-    <div class="part-h"><h2>B qism. Hisoblash masalalari</h2><span class="meta">14 masala × 3 ball</span></div>
+    <div class="part-h"><h2>B qism. Hisoblash masalalari</h2><span class="meta">17 masala × 3 ball</span></div>
     <div id="listB"></div>
   </section>
 
   <section class="part" id="qism-c">
-    <div class="part-h"><h2>C qism. Qisqa nazariy javob</h2><span class="meta">8 savol × 2 ball · 2–5 gap</span></div>
+    <div class="part-h"><h2>C qism. Qisqa nazariy javob</h2><span class="meta">10 savol × 2 ball · 2–5 gap</span></div>
     <div id="listC"></div>
   </section>
 
   <section class="part" id="qism-d">
-    <div class="part-h"><h2>D qism. Kod bilan ishlash</h2><span class="meta">4 savol × 3 ball</span></div>
+    <div class="part-h"><h2>D qism. Kod bilan ishlash</h2><span class="meta">5 savol × 3 ball</span></div>
     <div id="listD"></div>
   </section>
 
@@ -165,7 +165,13 @@ const A = [
  ["PCA'dagi birinchi bosh komponenta (PC1) bu:",["Eng kichik dispersiya yo'nalishi","Eng katta dispersiya yo'nalishi","Eng muhim boshlang'ich feature","Target bilan eng korrelyatsiyali yo'nalish"],1,"Maksimal dispersiya = maksimal axborot."],
  ["Nima uchun neyron tarmoqda nochiziqli aktivatsiya kerak?",["O'qitishni tezlashtirish uchun","Usiz qatlamlar zanjiri bitta chiziqli funksiyaga teng bo'ladi","Overfittingni yo'qotish uchun","Parametrlar sonini kamaytirish uchun"],1,"Chiziqli funksiyalar kompozitsiyasi — yana chiziqli funksiya."],
  ["Max pooling qatlamida nechta o'rganiladigan parametr bor?",["F² ta","F²·C ta","0 ta","Faqat bias"],2,"Pooling faqat maksimum yoki o'rtachani oladi."],
- ["Quyidagilardan qaysi biri one-stage detektor?",["Faster R-CNN","Mask R-CNN","YOLO","R-CNN"],2,"YOLO, SSD, RetinaNet — one-stage."]
+ ["Quyidagilardan qaysi biri one-stage detektor?",["Faster R-CNN","Mask R-CNN","YOLO","R-CNN"],2,"YOLO, SSD, RetinaNet — one-stage."],
+ ["WordPiece tokenizatori o'qitishda qaysi juftlikni birlashtiradi?",["Eng ko'p uchraydigan qo'shni juftlikni","count(ab) / (count(a)·count(b)) balli eng yuqori juftlikni","Olib tashlanganda korpus yo'qotishini eng kam oshiradigan juftlikni","Tasodifiy juftlikni"],1,"(a) — BPE mezoni, (c) — Unigram mezoni."],
+ ["Nima uchun byte-level BPE (GPT-2) da [UNK] token kerak emas?",["Lug'ati juda katta (1 mln token)","Boshlang'ich lug'at 256 bayt, har qanday matn baytlar ketma-ketligi","Noma'lum so'zlar matndan o'chiriladi","Viterbi noma'lum so'zni eng yaqin so'zga almashtiradi"],1,"256 bayt hamma narsani qoplaydi: 'é' ham 'Ã ©' bo'lib kodlanadi."],
+ ["Unigram LM tokenizatori qanday o'qitiladi?",["Kichik lug'atdan juftliklarni birlashtirib o'stiriladi","Katta lug'atdan boshlab yo'qotishni eng kam oshiradigan tokenlar olib tashlanadi","Matn faqat bo'shliqlar bo'yicha bo'linadi","BERT modeli yordamida"],1,"Unigram lug'atni kichraytiradi (pruning); yakka belgilar hech qachon o'chirilmaydi."],
+ ["SentencePiece'dagi ▁ (U+2581) belgisi nimani bildiradi?",["So'z ichidagi davom bo'lagini (## kabi)","Bo'shliqni, ya'ni yangi so'z boshini","Noma'lum belgini","Gap oxirini"],1,"Bo'shliq ko'rinadigan belgiga aylanadi, shuning uchun dekodlash yo'qotishsiz."],
+ ["Porter stemmer 'studies' so'zini nimaga aylantiradi?",["study","studi","studies","stud"],1,"Stemming haqiqiy so'z bermasligi mumkin; WordNet lemmatizatsiyasi 'study' beradi."],
+ ["Klassik IDF = log(N / df(t)) bo'lsa, barcha hujjatlarda uchraydigan so'zning IDF qiymati:",["1","0","N","Cheksiz"],1,"log(N/N) = log 1 = 0 — hamma joyda bor so'z hujjatlarni ajratmaydi."]
 ];
 
 /* parts: strings → paragraph, {c:"..."} → code block */
@@ -197,7 +203,13 @@ const B = [
  {q:["IoU va NMS.","a) A quti: (0,0)–(4,4), B quti: (2,2)–(6,6). IoU ni toping. IoU ≥ 0.5 mezoniga ko'ra B to'g'rimi?","b) Bir obyekt uchun qutilar: Pc = 0.9, 0.8, 0.7. IoU(0.9; 0.8) = 0.7, IoU(0.9; 0.7) = 0.1. NMS (chegara 0.5) dan keyin qaysilari qoladi?","c) YOLO: grid 13×13, 5 anchor, 20 sinf. Chiqish tenzori o'lchami?"],
   a:["a) Kesishma 2×2 = 4, birlashma 16 + 16 − 4 = 28. IoU = 4/28 ≈ 0.143 < 0.5 → to'g'ri emas.","b) 0.9 olinadi; 0.8 (IoU 0.7 ≥ 0.5) tashlanadi; 0.7 (IoU 0.1) qoladi. Natija: 0.9 va 0.7.","c) 13 × 13 × 5 × (5 + 20) = 13×13×5×25 (yoki 13×13×125)."]},
  {q:["Masshtablash, outlier, K-Means, PCA.","a) x = [10, 20, 30, 40, 50]. x = 30 uchun Min-Max; x = 50 uchun Z-score (populyatsiya std) va Robust scaling (Q1 = 20, Q3 = 40).","b) Q1 = 10, Q3 = 20. IQR chegaralari? {−8, 0, 34, 40} dan qaysilari outlier?","c) Nuqtalar (1,1), (2,1), (8,8), (9,8); boshlang'ich centroidlar (1,1) va (9,8). Bir iteratsiyadan keyingi centroidlar va SSE?","d) PCA misolida λ₁ ≈ 30.38, λ₂ ≈ 6.62. PC1 dispersiyaning necha foizini tushuntiradi?"],
-  a:["a) Min-Max: 20/40 = 0.5. σ = √200 ≈ 14.14 → z = 20/14.14 ≈ 1.414. Robust: 20/20 = 1.0.","b) IQR = 10; chegaralar [−5, 35]. Outlier'lar: −8 va 40.","c) Centroidlar (1.5, 1) va (8.5, 8); SSE = 4·0.5² = 1.0.","d) 30.38 / 37 ≈ 82.1%."]}
+  a:["a) Min-Max: 20/40 = 0.5. σ = √200 ≈ 14.14 → z = 20/14.14 ≈ 1.414. Robust: 20/20 = 1.0.","b) IQR = 10; chegaralar [−5, 35]. Outlier'lar: −8 va 40.","c) Centroidlar (1.5, 1) va (8.5, 8); SSE = 4·0.5² = 1.0.","d) 30.38 / 37 ≈ 82.1%."]},
+ {q:["BPE va WordPiece. Korpus (so'z: chastota): hug 10, pug 5, pun 12, bun 4, hugs 5. So'zlar belgilarga bo'lingan, bo'shliq belgisi ishlatilmaydi.","a) Belgi darajasidagi BPE: birinchi uchta merge va ularning soni?","b) WordPiece (hug → h ##u ##g): birinchi iteratsiyadagi juftliklar balli. Qaysi juftlik birlashtiriladi? BPE tanlovidan farqi?","c) WordPiece lug'ati: b, h, p, ##g, ##n, ##s, ##u, ##gs, hu, hug. Greedy longest-match bilan hugs, bugs, mug ni tokenlang."],
+  a:["a) u+g = 20, p+u = 17, u+n = 16, h+u = 15. 1) u+g → ug (20). Endi u+n = 16, h+ug = 15, p+u = 12. 2) u+n → un (16). 3) h+ug → hug (15).","b) Birliklar: h 15, p 17, b 4, ##u 36, ##g 20, ##n 16, ##s 5. h+##u, p+##u, b+##u, ##u+##g, ##u+##n — hammasi 0.0278; ##g+##s = 5/(20·5) = 0.05 → ##gs. BPE eng ko'p juftlikni (u+g) oladi, WordPiece esa qismlari alohida kam uchraydigan juftlikni.","c) hugs → [hug, ##s]; bugs → [b, ##u, ##gs]; mug → [UNK] (m lug'atda yo'q, butun so'z UNK)."]},
+ {q:["BoW va TF-IDF. d1 = \"good movie\", d2 = \"bad movie\", d3 = \"good good plot\". Lug'at tartibi: [bad, good, movie, plot].","a) Har hujjatning Bag of Words vektori?","b) Har so'z uchun IDF = ln(N / df)?","c) d3 ning TF-IDF vektori (TF = xom son). Qaysi so'z eng katta vaznga ega va nega?"],
+  a:["a) d1 = [0, 1, 1, 0], d2 = [1, 0, 1, 0], d3 = [0, 2, 0, 1].","b) N = 3. bad = ln 3 ≈ 1.099, good = ln 1.5 ≈ 0.405, movie ≈ 0.405, plot ≈ 1.099.","c) d3 = [0, 0.811, 0, 1.099]. plot ko'proq vazn oladi: u faqat bitta hujjatda bor, d3 ni yaxshiroq ajratadi."]},
+ {q:["Unigram LM, Viterbi. Ehtimolliklar: h 0.05, u 0.20, g 0.10, s 0.10, hu 0.05, ug 0.15, gs 0.05, hug 0.10 (ln ishlating).","a) hugs ning 6 ta segmentatsiyasi ehtimoli. Eng yaxshisi va uning −ln P?","b) Korpus: hugs × 4, hug × 6. L = Σ chastota·(−ln P(x*))?","c) hug tokeni olib tashlansa (qolganlar o'zgarmaydi), yangi segmentatsiyalar va L qancha oshadi? Bu son nima uchun kerak?"],
+  a:["a) hug|s = 0.01 (−ln = 4.605, eng yaxshi); hu|gs = 0.0025; h|ug|s = 0.00075; h|u|gs = 0.0005; hu|g|s = 0.0005; h|u|g|s = 0.0001.","b) hug: −ln 0.10 = 2.303. L = 4·4.605 + 6·2.303 ≈ 32.24.","c) hugs → hu|gs (5.991), hug → h|ug (4.893). L ≈ 23.97 + 29.36 = 53.32, ya'ni ≈ 21.09 ga oshadi. Bu tokenning balli: Unigram balli eng kichik tokenlarni olib tashlaydi, hug esa qoladi."]}
 ];
 
 const C = [
@@ -216,7 +228,11 @@ const C = [
  {q:["Backpropagation'da zanjir qoidasi qanday ishlatiladi? ∂L/∂w₁₁ ni 2–2–1 tarmoq uchun zanjir ko'rinishida yozing."],
   a:["Loss chiqishga, chiqish yashirin aktivatsiyalarga, aktivatsiyalar og'irliklarga bog'liq — hosilalar ko'paytiriladi va xato chiqishdan orqaga tarqatiladi.",{c:"∂L/∂w11 = ∂L/∂ŷ · ∂ŷ/∂a1 · ∂a1/∂w11,   ∂L/∂ŷ = 2(ŷ − y)  (MSE)"},"Keyin barcha og'irliklar w := w − α·∂L/∂w bilan yangilanadi."]},
  {q:["Two-stage va one-stage detektorlarni solishtiring (misol, afzallik, kamchilik). Anchor box nima va nima uchun kerak?"],
-  a:["Two-stage (R-CNN, Fast/Faster R-CNN, Mask R-CNN): avval region proposal, keyin tasnif + quti; aniqroq, kichik obyektlarda yaxshi, lekin sekin.","One-stage (YOLO, SSD, RetinaNet): bir o'tishda sinf + quti; real vaqtda tez, tarixan biroz kam aniq.","Anchor box — oldindan belgilangan o'lcham va aspect ratio'li quti (o'qitishda o'rganilmaydi). Model undan offset/masshtabni bashorat qiladi; turli shakldagi va bitta katakdagi bir nechta obyektni aniqlashni osonlashtiradi."]}
+  a:["Two-stage (R-CNN, Fast/Faster R-CNN, Mask R-CNN): avval region proposal, keyin tasnif + quti; aniqroq, kichik obyektlarda yaxshi, lekin sekin.","One-stage (YOLO, SSD, RetinaNet): bir o'tishda sinf + quti; real vaqtda tez, tarixan biroz kam aniq.","Anchor box — oldindan belgilangan o'lcham va aspect ratio'li quti (o'qitishda o'rganilmaydi). Model undan offset/masshtabni bashorat qiladi; turli shakldagi va bitta katakdagi bir nechta obyektni aniqlashni osonlashtiradi."]},
+ {q:["BPE, WordPiece va Unigram LM tokenizatorlarini solishtiring: o'qitish yo'nalishi, tanlash mezoni va yangi matnni tokenlash usuli. SentencePiece ular bilan qanday bog'liq?"],
+  a:["BPE: belgilardan (GPT-2 da 256 baytdan) boshlab eng ko'p qo'shni juftlikni birlashtiradi; inference'da merge'lar o'rganilgan tartibda qo'llanadi.","WordPiece (BERT): shunday o'stiradi, lekin count(ab)/(count(a)·count(b)) balli bo'yicha; ## belgisi; inference — faqat lug'at va greedy longest-match, mos kelmasa [UNK].","Unigram LM: katta lug'atdan yo'qotishni eng kam oshiradigan tokenlarni o'chirib kichraytiradi; inference — Viterbi; o'qitishda P(x)^α bo'yicha sampling.","SentencePiece — alohida algoritm emas, BPE yoki Unigram'ni xom matnda ishlatadigan toolkit: NFKC, bo'shliq → ▁, yo'qotishsiz dekodlash, byte fallback."]},
+ {q:["Tvit sentiment notebookida bitta Logistic Regression one-hot vektorlar bilan 99.7%, TF-IDF bilan 75.7% accuracy oldi. Asosiy sabab nima? Qanday xulosa chiqarish kerak?"],
+  a:["Dataset emotikonlar bo'yicha belgilangan: ijobiy tvitlarda :), salbiylarda :( bor. One-hot uchun ishlatilgan tokenizator qavslarni token sifatida saqlaydi, model amalda qavsga qarab javob beradi.","TfidfVectorizer'ning standart token_pattern i tinish belgilarini tashlaydi — model haqiqiy so'zlardan o'rganishga majbur, vazifa qiyinroq.","Xulosa: farq encoding usulidan emas, tokenizator nima saqlab qolganidan kelib chiqyapti. Yorliq bilan bevosita bog'liq belgilarni tekshirish va usullarni bir xil tokenizatsiya bilan solishtirish kerak."]}
 ];
 
 const D = [
@@ -227,12 +243,17 @@ const D = [
  {q:["Quyidagi K-Means siklida nima yetishmayapti? Yetishmagan qatorni yozing.",{c:"for iteration in range(max_iters):\n    distances   = np.linalg.norm(X[:, np.newaxis] - centroids, axis=2)\n    cluster_idx = np.argmin(distances, axis=1)\n    cost        = np.sum((X - centroids[cluster_idx]) ** 2)\n    # ???"}],
   a:["Centroidlarni yangilash qadami yetishmayapti:",{c:"centroids = np.array([X[cluster_idx == k].mean(axis=0) for k in range(K)])"},"Ixtiyoriy: centroidlar o'zgarmasa, break bilan to'xtatish."]},
  {q:["Binar tasnif uchun PyTorch modeli:",{c:"class Net(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.hidden = nn.Linear(2, 10)\n        self.act    = nn.ReLU()\n        self.output = nn.Linear(10, 1)\n        self.sig    = nn.Sigmoid()\n    def forward(self, x):\n        return self.sig(self.output(self.act(self.hidden(x))))"},"a) Nechta o'rganiladigan parametr bor?","b) nn.MSELoss yoki nn.BCELoss — qaysi biri mos va nega?","c) O'qitish siklidagi to'rtta asosiy qadamni yozing.","d) Bashoratda model.eval() va torch.no_grad() nima uchun ishlatiladi?"],
-  a:["a) Linear(2, 10): 20 + 10 = 30; Linear(10, 1): 10 + 1 = 11 → jami 41.","b) nn.BCELoss — chiqish sigmoid orqali 0..1 ehtimollik; MSE regressiya uchun.",{c:"optimizer.zero_grad()            # gradientlarni nollash\nloss = criterion(model(X), y)    # forward + loss\nloss.backward()                  # backpropagation\noptimizer.step()                 # og'irliklarni yangilash"},"d) model.eval() — Dropout/BatchNorm baholash rejimiga o'tadi; torch.no_grad() — gradient hisoblanmaydi, xotira va vaqt tejaladi."]}
+  a:["a) Linear(2, 10): 20 + 10 = 30; Linear(10, 1): 10 + 1 = 11 → jami 41.","b) nn.BCELoss — chiqish sigmoid orqali 0..1 ehtimollik; MSE regressiya uchun.",{c:"optimizer.zero_grad()            # gradientlarni nollash\nloss = criterion(model(X), y)    # forward + loss\nloss.backward()                  # backpropagation\noptimizer.step()                 # og'irliklarni yangilash"},"d) model.eval() — Dropout/BatchNorm baholash rejimiga o'tadi; torch.no_grad() — gradient hisoblanmaydi, xotira va vaqt tejaladi."]},
+ {q:["Tvit sentiment tasnifi uchun kod:",{c:"vec = TfidfVectorizer(lowercase=True, stop_words='english')\nX = vec.fit_transform(tweets)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)\nmodel = KNeighborsClassifier().fit(X_train, y_train)"},"a) Kodda data leakage bor. Qayerda va qanday tuzatiladi?","b) KNN ≈ 0.52 accuracy berdi (deyarli tasodifiy). Nega? Qaysi model mosroq?","c) TweetTokenizer(preserve_case=False, strip_handles=True, reduce_len=True) parametrlari nima qiladi?","d) Tvitdagi http(s) havolalarni o'chiradigan re.sub qatorini yozing."],
+  a:["a) fit_transform bo'lishdan oldin butun ma'lumotga qilingan — lug'at va IDF test tvitlarini ham ko'rgan. Avval train_test_split(tweets, y), keyin:",{c:"X_train = vec.fit_transform(tw_train)\nX_test  = vec.transform(tw_test)"},"b) TF-IDF vektorlari minglab o'lchamli va siyrak; masofalar deyarli bir xil bo'lib qoladi (o'lchovlilik la'nati). Logistic Regression, Multinomial NB yoki linear SVM mosroq (~0.75).","c) preserve_case=False — kichik harf; strip_handles=True — @username larni olib tashlaydi; reduce_len=True — 3 tadan ortiq takrorlangan harfni 3 taga qisqartiradi (soooooo → sooo).",{c:"tweet = re.sub(r'https?:\\/\\/.*[\\r\\n]*', '', tweet)\n# yoki: re.sub(r'https?://\\S+', '', tweet)"}]}
 ];
 
 const PTS = {B:3, C:2, D:3};
 const KEY = "soc4040-quiz-v1";
-let st = {a:{}, checked:false, instant:false, open:{}, self:{}, notes:{}, timeLeft:7200};
+const MAX = {A:A.length, B:B.length*PTS.B, C:C.length*PTS.C, D:D.length*PTS.D};
+MAX.all = MAX.A + MAX.B + MAX.C + MAX.D;
+const TIME = 145*60;
+let st = {a:{}, checked:false, instant:false, open:{}, self:{}, notes:{}, timeLeft:TIME};
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) st = Object.assign(st, s); } catch(e) {}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} }
 
@@ -314,16 +335,16 @@ function updateScore(){
   const total = (aPts || 0) + b.s + c.s + d.s;
   const sc = document.getElementById("score"); sc.textContent = "";
   const add = (label, val, cls) => { const s = el("span", cls); s.appendChild(document.createTextNode(label+" ")); s.appendChild(el("b",null,val)); sc.appendChild(s); };
-  add("A", st.checked ? a.c+"/30" : a.ans+"/30 belgilangan");
-  add("B", fmt(b.s)+"/42"); add("C", fmt(c.s)+"/16"); add("D", fmt(d.s)+"/12");
-  add("Jami", fmt(total)+"/100", "total");
+  add("A", st.checked ? a.c+"/"+MAX.A : a.ans+"/"+MAX.A+" belgilangan");
+  add("B", fmt(b.s)+"/"+MAX.B); add("C", fmt(c.s)+"/"+MAX.C); add("D", fmt(d.s)+"/"+MAX.D);
+  add("Jami", fmt(total)+"/"+MAX.all, "total");
   const rb = document.getElementById("resultBody"); rb.textContent = "";
-  const graded = (st.checked ? 30 : 0) + b.done*3 + c.done*2 + d.done*3;
+  const graded = (st.checked ? MAX.A : 0) + b.done*PTS.B + c.done*PTS.C + d.done*PTS.D;
   const p = el("p", null, graded === 0 ? "Hali hech narsa baholanmagan. A qismini tekshiring va ochiq savollarda o'zingizni baholang." : "Baholangan qism: "+graded+" balldan "+fmt(total)+" ball ("+Math.round(100*total/graded)+"%).");
   rb.appendChild(p);
-  const bar = el("div","bar"); const fill = el("i"); fill.style.width = total+"%"; bar.appendChild(fill); rb.appendChild(bar);
+  const bar = el("div","bar"); const fill = el("i"); fill.style.width = (100*total/MAX.all)+"%"; bar.appendChild(fill); rb.appendChild(bar);
   const g = el("div","grid4");
-  [["A · Test", st.checked ? a.c+" / 30" : "tekshirilmagan"],["B · Hisoblash", fmt(b.s)+" / 42 ("+b.done+"/14)"],["C · Nazariy", fmt(c.s)+" / 16 ("+c.done+"/8)"],["D · Kod", fmt(d.s)+" / 12 ("+d.done+"/4)"]]
+  [["A · Test", st.checked ? a.c+" / "+MAX.A : "tekshirilmagan"],["B · Hisoblash", fmt(b.s)+" / "+MAX.B+" ("+b.done+"/"+B.length+")"],["C · Nazariy", fmt(c.s)+" / "+MAX.C+" ("+c.done+"/"+C.length+")"],["D · Kod", fmt(d.s)+" / "+MAX.D+" ("+d.done+"/"+D.length+")"]]
     .forEach(([l,v]) => { const x = el("div",null,l); x.appendChild(el("b",null,v)); g.appendChild(x); });
   rb.appendChild(g);
   if (st.checked){
@@ -338,7 +359,7 @@ const tEl = document.getElementById("timer"), tBtn = document.getElementById("ti
 function showTime(){ const m = Math.floor(st.timeLeft/60), s = st.timeLeft%60; tEl.textContent = String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); tEl.classList.toggle("low", st.timeLeft <= 600); }
 tBtn.addEventListener("click", () => {
   if (tick){ clearInterval(tick); tick = null; tBtn.textContent = "Davom ettirish"; save(); return; }
-  if (st.timeLeft <= 0) st.timeLeft = 7200;
+  if (st.timeLeft <= 0) st.timeLeft = TIME;
   tBtn.textContent = "Pauza";
   tick = setInterval(() => { st.timeLeft--; showTime(); if (st.timeLeft % 15 === 0) save(); if (st.timeLeft <= 0){ clearInterval(tick); tick = null; tBtn.textContent = "Vaqt tugadi — qaytadan"; save(); } }, 1000);
 });
@@ -349,7 +370,7 @@ document.getElementById("resetBtn").addEventListener("click", () => { cBox.hidde
 document.getElementById("resetNo").addEventListener("click", () => { cBox.hidden = true; });
 document.getElementById("resetYes").addEventListener("click", () => {
   if (tick){ clearInterval(tick); tick = null; }
-  st = {a:{}, checked:false, instant:false, open:{}, self:{}, notes:{}, timeLeft:7200}; save();
+  st = {a:{}, checked:false, instant:false, open:{}, self:{}, notes:{}, timeLeft:TIME}; save();
   cBox.hidden = true; tBtn.textContent = "Taymerni boshlash"; renderAll();
 });
 

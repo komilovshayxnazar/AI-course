@@ -1,6 +1,6 @@
 # Sun'iy intellekt (SOC4040) — mustaqil o'rganish qo'llanmasi
 
-Ushbu qo'llanma kurs papkasidagi 14 ta ma'ruza (PDF/PPTX) va 12 ta Jupyter notebook asosida tuzilgan. Har bir bo'limda: asosiy g'oya, formulalar, slayddagi ishlangan misol, tez-tez uchraydigan xatolar va qaysi notebookda amaliyot borligi ko'rsatilgan.
+Ushbu qo'llanma kurs papkasidagi 14 ta ma'ruza (PDF/PPTX), 15 ta Jupyter notebook (shu jumladan `NLP codes/` dagi 3 ta) va Homework 2 yo'riqnomasi asosida tuzilgan. Har bir bo'limda: asosiy g'oya, formulalar, slayddagi ishlangan misol, tez-tez uchraydigan xatolar va qaysi notebookda amaliyot borligi ko'rsatilgan.
 
 **Qanday foydalanish kerak.** Bo'limlarni tartib bilan o'qing — har biri oldingisiga tayanadi (masalan, logistik regressiya chiziqli regressiyadagi gradient descentni, neyron tarmoq esa logistik regressiyani davom ettiradi). Har bo'limdan keyin tegishli notebookni o'zingiz qaytadan yozib chiqing, keyin `Imtihon_savollari_namuna.md` dagi savollarni yeching.
 
@@ -20,8 +20,10 @@ Ushbu qo'llanma kurs papkasidagi 14 ta ma'ruza (PDF/PPTX) va 12 ta Jupyter noteb
 10. [Chuqur o'rganish: neyron tarmoqlar (DNN)](#10-neyron-tarmoqlar-71)
 11. [Konvolyutsion neyron tarmoqlar (CNN) va yengil CNN](#11-cnn-91-92)
 12. [Obyektlarni aniqlash (Object Detection) va segmentatsiya](#12-object-detection-101)
-13. [Formulalar varag'i (cheat sheet)](#13-formulalar-varagi)
-14. [O'qish rejasi](#14-oqish-rejasi)
+13. [Tabiiy tilni qayta ishlash (NLP): matn tayyorlash, encoding, tokenizatsiya](#13-tabiiy-tilni-qayta-ishlash-nlp)
+14. [Homework 2: CNN'ni noldan o'qitish (Tiny ImageNet)](#14-homework-2-cnnni-noldan-oqitish-tiny-imagenet)
+15. [Formulalar varag'i (cheat sheet)](#15-formulalar-varagi)
+16. [O'qish rejasi](#16-oqish-rejasi)
 
 ---
 
@@ -645,7 +647,210 @@ for box in results[0].boxes: print(box.cls, box.conf, box.xyxy)
 
 ---
 
-## 13. Formulalar varag'i
+## 13. Tabiiy tilni qayta ishlash (NLP)
+
+Manba: `NLP codes/` papkasidagi uchta notebook — `Text_Preprocessing.ipynb`, `Sentiment_Analysis_of_Tweets.ipynb`, `Tokenization_Hands_On.ipynb`. Birinchi ikkitasi NLTK'ning `twitter_samples` datasetida (5000 ijobiy + 5000 salbiy tvit) sentiment tasnifini qiladi, uchinchisi zamonaviy LLM tokenizatorlarini noldan yozadi.
+
+Umumiy quvur (pipeline): **xom matn → tozalash → tokenlash → normallashtirish (stopword, stemming/lemmatizatsiya) → sonli vektor → ML model.** Model faqat sonlar bilan ishlaydi, shuning uchun NLP'ning katta qismi matnni yaxshi vektorga aylantirishdan iborat.
+
+### 13.1 Matnni tozalash va normallashtirish (`Text_Preprocessing.ipynb`)
+
+| Qadam | Nima qiladi | Kod |
+|---|---|---|
+| RT ni olib tashlash | eski uslubdagi retweet belgisi | `re.sub(r'^RT[\s]+', '', t)` |
+| Havolalar | `http...` dan qator oxirigacha | `re.sub(r'https?:\/\/.*[\r\n]*', '', t)` |
+| Heshteg | faqat `#` belgisi o'chadi, so'z qoladi | `re.sub(r'#', '', t)` |
+| Tokenlash | tvitga mos tokenizator | `TweetTokenizer(preserve_case=False, strip_handles=True, reduce_len=True)` |
+| Stopword va tinish belgilari | `stopwords.words('english')` (notebookda 198 ta) va `string.punctuation` ichidagilarni tashlash | `if w not in stopwords_english and w not in string.punctuation` |
+| Stemming | qoida bilan qo'shimchani kesadi | `PorterStemmer().stem(w)` |
+| Lemmatizatsiya | lug'at bo'yicha asl shaklga keltiradi | `WordNetLemmatizer().lemmatize(w)` |
+
+`TweetTokenizer` parametrlari: `preserve_case=False` — hammasini kichik harfga; `strip_handles=True` — `@username` larni o'chiradi; `reduce_len=True` — 3 tadan ko'p takrorlangan harfni 3 taga qisqartiradi (`soooooo` → `sooo`). Muhim: `:)` va `:(` kabi emotikonlar **bitta token bo'lib saqlanadi**.
+
+**Stemming va lemmatizatsiya farqi:**
+
+| | Stemming (Porter) | Lemmatizatsiya (WordNet) |
+|---|---|---|
+| Usul | qo'shimchalarni qoida bo'yicha kesish | lug'at + so'z turkumi bo'yicha asl shakl (lemma) |
+| Natija har doim haqiqiy so'zmi? | yo'q: `happy` → `happi`, `studies` → `studi` | ha: `studies` → `study` |
+| Tezlik | tez | sekinroq (lug'at kerak) |
+| Kamchilik | ma'no yo'qolishi mumkin | turkum (POS) berilmasa hammasini ot deb hisoblaydi: `lemmatize("running")` → `running`, `lemmatize("running", pos="v")` → `run` |
+
+Stopwordlarni olib tashlashda ehtiyot bo'ling: `not`, `no` ham stopword ro'yxatida bor, sentimentda esa ular ma'noni teskari qiladi (`not good`).
+
+### 13.2 Matnni vektorga aylantirish (encoding)
+
+| Usul | Vektor | Xususiyati |
+|---|---|---|
+| **One-hot (so'z darajasida)** | uzunligi \|V\|; tvitda bor so'zlar o'rnida 1 | notebookdagi `one_hot_encode` aslida *multi-hot*: so'z necha marta kelsa ham 1 yoziladi |
+| **Bag of Words** (`CountVectorizer`) | uzunligi \|V\|; har so'zning **soni** | so'z tartibi yo'qoladi ("dog bites man" = "man bites dog") |
+| **TF-IDF** (`TfidfVectorizer`) | soni × kamyoblik vazni | ko'p hujjatda uchraydigan so'zlar vazni kamayadi |
+| **GloVe embedding** | 50 o'lchamli zich vektor; tvit = so'z vektorlarining **o'rtachasi** | ma'nosi yaqin so'zlar yaqin vektorga ega; `glove.6B.50d.txt` alohida yuklanadi |
+| **BERT embedding** | 768 o'lchamli **kontekstual** vektor | bir xil so'z kontekstga qarab har xil vektor oladi (`bank` — daryo qirg'og'i / bank) |
+
+**TF-IDF formulasi:**
+- TF(t, d) = t so'zining d hujjatdagi soni (yoki ulushi)
+- IDF(t) = log(N / df(t)), bu yerda N — hujjatlar soni, df(t) — t uchragan hujjatlar soni
+- sklearn standart holatda silliqlangan variantni ishlatadi: IDF = ln((1 + N)/(1 + df)) + 1, keyin har bir vektor L2 bo'yicha normallanadi.
+
+*Misol:* N = 4 hujjat. "good" 1 hujjatda, "the" 4 hujjatda. Klassik IDF: log(4/1) = 1.386 (ln), log(4/4) = 0. Demak "the" hech qanday vazn olmaydi — hamma joyda bor so'z hujjatlarni ajratishga yordam bermaydi.
+
+**BERT bilan embedding olish (notebookdan):**
+```python
+from transformers import BertTokenizer, BertModel
+tokenizer = BertTokenizer.from_pretrained("bert-base-uncased")
+model = BertModel.from_pretrained("bert-base-uncased")
+inputs = tokenizer(text, return_tensors="pt", truncation=True, padding=True, max_length=128)
+with torch.no_grad():
+    out = model(**inputs)
+vec = out.last_hidden_state.mean(dim=1)   # tokenlar bo'yicha o'rtacha → 768 o'lcham
+```
+
+### 13.3 Sentiment tasnifi natijalari (`Sentiment_Analysis_of_Tweets.ipynb`)
+
+Hamma joyda `train_test_split(test_size=0.2, random_state=42)`, ya'ni 8000 train / 2000 test.
+
+| Encoding | Model | Test accuracy |
+|---|---|---|
+| One-hot (`nltk.word_tokenize`) | Logistic Regression | 0.997 |
+| One-hot (tozalash + lemmatizatsiyadan keyin, `Text_Preprocessing`) | Logistic Regression | 0.9945 |
+| Bag of Words | Logistic Regression | 0.7535 |
+| TF-IDF | Logistic Regression | 0.7565 |
+| TF-IDF | Multinomial Naive Bayes | 0.7570 |
+| TF-IDF | SVM | 0.7525 |
+| TF-IDF | Decision Tree | 0.7060 |
+| TF-IDF | Random Forest | 0.7375 |
+| TF-IDF | KNN | 0.5165 |
+| GloVe (o'rtacha vektor) | Logistic Regression | 0.9075 |
+
+**Nega one-hot 99.7%, BoW/TF-IDF esa ~75%?** Bu yerda gap encodingning "aqlli"ligida emas. `twitter_samples` dataseti emotikonlar bo'yicha belgilangan: ijobiy tvitlarda `:)`, salbiylarda `:(` bor. `TweetTokenizer` ularni butun token sifatida saqlaydi, `nltk.word_tokenize` esa `:` va `)` ga bo'lsa ham qavsni token qilib qoldiradi, shuning uchun model deyarli faqat qavsga qarab javob beradi. `CountVectorizer`/`TfidfVectorizer` ning standart `token_pattern` i (`\b\w\w+\b`) esa tinish belgilarini va 1 harfli tokenlarni tashlab yuboradi (notebookda yana `stop_words='english'` ham berilgan) — emotikon yo'qoladi va vazifa haqiqatan qiyinlashadi. Imtihonda "qaysi encoding yaxshiroq" degan savolga shu jadvalni ko'r-ko'rona keltirmang: natijani **tokenizator nima saqlab qolgani** belgilayapti.
+
+Qo'shimcha kuzatishlar:
+- KNN (0.5165 ≈ tasodifiy) — yuqori o'lchamli siyrak (sparse) vektorlarda masofa ma'nosini yo'qotadi (o'lchovlilik la'nati).
+- Decision Tree < Random Forest — ansambl variance'ni kamaytiradi (§6).
+- Notebookda vectorizer butun ma'lumotga `fit` qilinib, keyin bo'linadi. To'g'ri usul — `fit` faqat train'da, test'ga faqat `transform` (§8 dagi data leakage qoidasi bu yerda ham amal qiladi).
+
+### 13.4 Zamonaviy tokenizatsiya (`Tokenization_Hands_On.ipynb`)
+
+**Nega subword?** So'z darajasidagi lug'at juda katta bo'ladi va yangi so'z `[UNK]` ga aylanadi. Belgi darajasida esa ketma-ketlik juda uzun. Subword tokenlar o'rtada: tez-tez uchraydigan so'zlar bitta token, kamyob so'zlar bo'laklarga bo'linadi.
+
+Notebookdagi o'quv matni (16 so'z): `pugs`×6, `hugs`×4, `nut`×3, `news`×2, `pug`×1. Belgilar soni: u 14, s 12, g 11, p 7, n 5, h 4, t 3, e 2, w 2.
+
+#### Byte-level BPE (GPT-2)
+- Boshlang'ich lug'at — **256 bayt**, shuning uchun hech qachon `[UNK]` bo'lmaydi.
+- Pre-tokenizatsiya regex bilan; so'z **oldidagi bo'shliqni o'zi bilan olib yuradi**, bo'shliq `Ġ` bilan ko'rsatiladi. Matn boshidagi `hugs` (bo'shliqsiz) va `Ġhugs` — ikki xil so'z turi.
+- Har iteratsiyada **eng ko'p uchraydigan qo'shni juftlik** birlashtiriladi; o'rganilgan merge'lar ro'yxati — tokenizatorning o'zi. Yangi matnni kodlashda merge'lar **o'rganilgan tartibda** qo'llanadi.
+- ASCII bo'lmagan belgi bir necha baytga bo'linadi: `é` → `Ã ©` (C3 A9).
+
+| Iteratsiya | Merge | Soni |
+|---|---|---|
+| 1 | u + g → ug | 11 |
+| 2 | ug + s → ugs | 10 |
+| 3 | Ġ + p → Ġp | 7 (p + ugs = 6 dan ko'p) |
+| 4 | Ġp + ugs → Ġpugs | 6 |
+
+Natija: `'hugs pugs nut'` → `['h', 'ugs', 'Ġpugs', 'Ġ', 'n', 'u', 't']`, `' hugged'` → `['Ġ', 'h', 'ug', 'g', 'e', 'd']`.
+
+#### WordPiece (BERT)
+- So'z ichidagi (birinchi bo'lmagan) bo'laklar `##` bilan belgilanadi: `hugs` → `h ##u ##g ##s`.
+- Juftlik chastota bo'yicha emas, **ball** bo'yicha tanlanadi: **score(a, b) = count(ab) / (count(a) · count(b))**. Ball qismlari alohida kam uchraydigan juftlikda yuqori bo'ladi.
+- Birlashtirganda ikkinchi qismning `##` i tushib qoladi: `n + ##ew → new`.
+
+| Iteratsiya | Merge | Ball |
+|---|---|---|
+| 1 | ##e + ##w → ##ew | 2/(2·2) = 0.5 |
+| 2 | n + ##ew → new | 2/(5·2) = 0.2 |
+| 3 | new + ##s → news | 2/(2·12) = 0.0833 |
+| 4 | ##g + ##s → ##gs | 10/(11·10) = 0.0909 |
+
+BPE shu yerda har safar `##u + ##g` (11 ta) ni tanlagan bo'lardi. 4-iteratsiyada `count(##s)` 12 dan 10 ga tushgan, chunki 2 tasi `news` ichiga kirib ketgan.
+
+**Inference — greedy longest-match-first:** BERT merge'larni emas, faqat lug'atni saqlaydi. So'z boshidan lug'atdagi **eng uzun** prefiks olinadi, keyin qolgan qism `##` bilan davom etadi. Hech narsa mos kelmasa **butun so'z** `[UNK]` bo'ladi.
+- `hugs` → `['h', '##u', '##gs']` (`hugs`, `hug`, `hu` lug'atda yo'q)
+- `newt` → `['new', '##t']`, `nuts` → `['n', '##u', '##t', '##s']`
+- `bug` → `['[UNK]']` (`b` lug'atda yo'q)
+
+#### Unigram Language Model (Kudo, 2018)
+- Teskari yo'nalish: **katta** lug'atdan boshlab keraksiz tokenlarni **olib tashlaydi**.
+- Har bir token ehtimoli p(t) = chastota / umumiy chastota; segmentatsiya ehtimoli P(x) = Π p(xᵢ). Eng yaxshi segmentatsiya **Viterbi** bilan topiladi (eng kichik Σ −log p).
+- Korpus yo'qotishi: **L = Σ chastota(so'z) · (−log P(eng yaxshi segmentatsiya))**.
+- Har token uchun ball = uni olib tashlaganda L qancha oshadi. Eng kichik balli tokenlar o'chiriladi; **yakka belgilar hech qachon o'chirilmaydi**, shuning uchun har qanday so'zni bo'lish mumkin.
+
+Notebookdagi jarayon (boshlang'ich lug'at 16 token: 9 belgi + kamida 4 marta uchragan, butun so'z bo'lmagan substringlar):
+
+| Iteratsiya | L | O'chirildi | Sabab |
+|---|---|---|---|
+| 1 | 109.364 | hu, pu | hech bir eng yaxshi segmentatsiyada ishlatilmagan → ball 0 |
+| 2 | 105.435 | gs, ugs | hali ham ishlatilmaydi |
+| 3 | 97.050 | ug | `hug` (7.986) va `pug` (12.897) kerak, `ug` emas |
+| yakun | 91.504 | — | lug'at 11 token |
+
+Misol: `hugs` uchun nomzodlar: `hug|s` 3.332 + 2.234 = **5.566** (eng yaxshi), `h|ugs` 5.748, `hu|gs` 5.748.
+
+**Subword regularization:** o'qitish vaqtida Viterbi o'rniga segmentatsiya **P(x)^α** ga proporsional ehtimol bilan *tanlab olinadi* (sampling). Model bir so'zning bir necha bo'linishini ko'radi va xatolarga chidamliroq bo'ladi. α kichik — taqsimot tekisroq, α katta — eng yaxshisiga yaqinroq.
+
+#### SentencePiece
+- Yangi algoritm emas, **toolkit**: BPE yoki Unigram'ni **xom matnda** (oldindan so'zlarga bo'lmasdan) ishlatadi. Shuning uchun bo'shliqsiz tillarga (xitoy, yapon) ham mos.
+- Qadamlar: Unicode **NFKC normallashtirish** → har bo'shliq ko'rinadigan **`▁`** (U+2581) belgisiga aylanadi → matn boshiga ham `▁` qo'shiladi (*dummy prefix*).
+- Dekodlash **yo'qotishsiz**: tokenlarni yopishtirib, `▁` ni bo'shliqqa almashtirish kifoya. `'hugs pugs nut'` → `['▁', 'h', 'ugs', '▁pugs', '▁', 'n', 'u', 't']` → `'hugs pugs nut'`.
+- **Byte fallback:** o'qitishda ko'rilmagan belgi odatda `<unk>`, byte fallback yoqilganda esa UTF-8 baytlariga bo'linadi: `pugʻ` → `['▁p', 'ug', '<0xCA>', '<0xBB>']` (o'zbekcha ʻ = U+02BB).
+- Notebookda SentencePiece-BPE merge'lari byte-level BPE bilan bir xil chiqadi: ug, ugs, ▁p, ▁pugs.
+
+#### To'rt usulni solishtirish
+
+| | Byte-level BPE | WordPiece | Unigram LM | SentencePiece |
+|---|---|---|---|---|
+| Yo'nalish | o'sadi (+1 merge) | o'sadi (+1 merge) | qisqaradi (pruning) | BPE yoki Unigram |
+| Tanlash mezoni | eng ko'p juftlik | count(ab)/(count(a)count(b)) | L ning eng kam oshishi | tanlangan algoritmniki |
+| Bo'shliq belgisi | `Ġ` so'z boshida | `##` so'z ichida | — | `▁` so'z boshida |
+| Noma'lum belgi | yo'q (256 bayt) | `[UNK]` | yakka belgilar bilan | `<unk>` yoki byte fallback |
+| Kodlash | merge'larni tartib bilan | greedy longest-match | Viterbi | algoritmga qarab |
+| Modellar | GPT-2, GPT-3/4, RoBERTa | BERT, DistilBERT | T5, ALBERT, XLNet | T5, LLaMA, mBART |
+| `hugs` | `h ugs` | `h ##u ##gs` | `hug s` | `▁ h ugs` |
+
+**Tez-tez uchraydigan xatolar:**
+1. BPE va WordPiece mezonini adashtirish: BPE — xom chastota, WordPiece — normallangan ball.
+2. WordPiece inference'da ham merge'lar qo'llanadi deb o'ylash: yo'q, faqat lug'at va eng uzun prefiks.
+3. Unigram lug'at *o'stiradi* deyish: aksincha, kichraytiradi.
+4. Byte-level BPE'da `[UNK]` bo'ladi deyish: 256 bayt hamma narsani qoplaydi.
+5. SentencePiece'ni alohida algoritm deb hisoblash.
+
+---
+
+## 14. Homework 2: CNN'ni noldan o'qitish (Tiny ImageNet)
+
+Manba: `Homework-2_Guidelines_AI-IUT-Fall-2026-version-3.docx.pdf`. Topshirish muddati 2026-yil 30-noyabr edi; qoidalar baribir imtihon uchun foydali — §8 (data leakage) va §11 (CNN) ning amaliy qo'llanishi.
+
+| | |
+|---|---|
+| Vazifa | 200 sinfli rasm tasnifi |
+| Ma'lumot | Tiny ImageNet: 64×64 RGB; train 100 000 (sinfga 500), validation 10 000 (sinfga 50); rasmiy test yorliqsiz — ishlatilmaydi |
+| Model | asosan CNN, **noldan** (barcha og'irliklar tasodifiy boshlanadi) |
+| Baholash | Accuracy 50% + **Macro F1** 50% |
+| Topshirish | eClass: `.ipynb` va uning PDF eksporti, barcha natijalar ko'rinib turishi shart |
+
+**Ma'lumotlarni ishlatish tartibi:**
+- Train'dan o'zingizning validation'ingizni ajrating (masalan 90/10) — sozlash uchun shu.
+- 10 000 lik validation — **baholash to'plami**, faqat oxirida **bir marta** ishlatiladi.
+- Normalizatsiya (mean, std) faqat train rasmlaridan hisoblanadi.
+- Kulrang rasmlar ham bor: `image.convert("RGB")` bilan 3 kanalga keltiring.
+
+**Data leakage = 0 ball:** baholash rasmlarini train'ga qo'shish, ularning augmentatsiya qilingan nusxalarida o'qitish, ikki to'plamni birlashtirib qayta bo'lish, epoch/sozlamani baholash to'plamidagi natijaga qarab tanlash.
+
+**Ruxsat etilgan:** istalgan DL freymvork; conv/pool/norm/dropout/aktivatsiya qatlamlari; VGG yoki ResNet uslubidagi, lekin **o'zingiz yozgan** arxitektura; augmentatsiya, regulyarizatsiya, LR schedule; Kaggle/Colab GPU.
+**Taqiqlangan:** har qanday pretrained og'irlik, fine-tuning/transfer learning, tayyor konstruktorlar (`torchvision.models.resnet18()`, `keras.applications` — hatto tasodifiy og'irlik bilan ham), Tiny ImageNet train'dan boshqa ma'lumot.
+
+**Notebook tarkibi:** ma'lumot yuklash va tayyorlash → model va parametrlar soni (summary) → har epoch uchun train/val loss va accuracy → loss/accuracy grafiklari → yakuniy baholash katakchasi:
+```python
+from sklearn.metrics import accuracy_score, f1_score
+acc = accuracy_score(y_true, y_pred)
+f1  = f1_score(y_true, y_pred, average="macro")
+```
+**Macro F1** — 200 sinfning har biri uchun F1 hisoblanib, oddiy o'rtacha olinadi; har sinf teng vaznga ega, shuning uchun model faqat oson sinflarda yaxshi bo'lsa ball past chiqadi (§4).
+
+---
+
+## 15. Formulalar varag'i
 
 ```
 CHIZIQLI REGRESSIYA
@@ -677,11 +882,14 @@ NN:     BCE (tasnif), MSE (regressiya);  W := W − α ∂J/∂W
 CNN:    out = (W − F + 2P)/S + 1;   params = F²·C·K + K;   pool: (W − F)/S + 1, 0 param
 YOLO:   bx = σ(tx) + cx;  bw = pw·e^(tw);   chiqish = S×S×A×(5 + C)
 IoU = kesishma/birlashma;  NMS: eng katta Pc ni olib, IoU ≥ 0.5 bo'lganlarini tashlash
+TF-IDF: tf(t,d)·log(N/df(t));  sklearn: idf = ln((1+N)/(1+df)) + 1, keyin L2 norma
+BPE:    eng ko'p qo'shni juftlikni birlashtir;  WordPiece: score = c(ab)/(c(a)·c(b))
+UNIGRAM: P(x) = Π p(xᵢ), Viterbi;  L = Σ freq·(−log P(x*));  sampling ∝ P(x)^α
 ```
 
 ---
 
-## 14. O'qish rejasi
+## 16. O'qish rejasi
 
 | Kun | Mavzu | Amaliyot |
 |---|---|---|
@@ -693,7 +901,8 @@ IoU = kesishma/birlashma;  NMS: eng katta Pc ni olib, IoU ≥ 0.5 bo'lganlarini 
 | 6 | §9: K-Means, K-Means++, PCA | `K-Means.ipynb`, `PCA.ipynb` — PCA misolini qo'lda yeching |
 | 7 | §10–11: NN, backprop, aktivatsiyalar, CNN o'lcham/parametr hisobi | `Neural_Network.ipynb` |
 | 8 | §12: detection, IoU, NMS, anchor, YOLO, segmentatsiya | `object_detection.ipynb` |
-| 9 | Formulalar varag'ini yoddan yozish + imtihon namunasini vaqt bilan yechish | `Imtihon_savollari_namuna.md` |
+| 9 | §13–14: NLP — tozalash, stemming/lemmatizatsiya, BoW/TF-IDF/embedding, BPE/WordPiece/Unigram/SentencePiece; Homework 2 qoidalari | `NLP codes/` dagi uchta notebook — BPE va WordPiece merge'larini qog'ozda takrorlang |
+| 10 | Formulalar varag'ini yoddan yozish + imtihon namunasini vaqt bilan yechish | `Imtihon_savollari_namuna.md` |
 
 **Imtihonda eng ko'p xato qilinadigan joylar:**
 1. Scaler/SMOTE ni test'ga ham `fit` qilish (data leakage).
@@ -704,3 +913,5 @@ IoU = kesishma/birlashma;  NMS: eng katta Pc ni olib, IoU ≥ 0.5 bo'lganlarini 
 6. Katta C → keng margin deb o'ylash (aslida tor margin).
 7. Tartibsiz kategoriyaga label encoding qo'llash.
 8. KNN va K-Means ni adashtirish: KNN — supervised tasnif (k — qo'shnilar soni), K-Means — unsupervised klasterlash (K — klasterlar soni).
+9. BPE (xom chastota) va WordPiece (normallangan ball) mezonlarini adashtirish; Unigram lug'atni kichraytirishini unutish.
+10. TF-IDF/CountVectorizer'ni train+test'ga birga `fit` qilish — bu ham data leakage.
