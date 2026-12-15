@@ -1,5 +1,7 @@
 # Sun'iy intellekt (SOC4040) — mustaqil o'rganish qo'llanmasi
 
+*English version: [AI_Course_Study_Guide_EN.md](AI_Course_Study_Guide_EN.md)*
+
 Ushbu qo'llanma kurs papkasidagi 14 ta ma'ruza (PDF/PPTX), 15 ta Jupyter notebook (shu jumladan `NLP codes/` dagi 3 ta) va Homework 2 yo'riqnomasi asosida tuzilgan. Har bir bo'limda: asosiy g'oya, formulalar, slayddagi ishlangan misol, tez-tez uchraydigan xatolar va qaysi notebookda amaliyot borligi ko'rsatilgan.
 
 **Qanday foydalanish kerak.** Bo'limlarni tartib bilan o'qing — har biri oldingisiga tayanadi (masalan, logistik regressiya chiziqli regressiyadagi gradient descentni, neyron tarmoq esa logistik regressiyani davom ettiradi). Har bo'limdan keyin tegishli notebookni o'zingiz qaytadan yozib chiqing, keyin `Imtihon_savollari_namuna.md` dagi savollarni yeching.
