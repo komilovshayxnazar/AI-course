@@ -101,42 +101,43 @@ G'oya 1980-yillardan beri bor. Uch omil birlashdi: **ma'lumot** (raqamli rasm, m
 
 ### Belgilash
 - `m` — o'quv misollari soni, `x` — kirish (feature), `y` — chiqish (target), `(x⁽ⁱ⁾, y⁽ⁱ⁾)` — i-misol.
-- Kurs davomida asosiy misol: **Selsiy → Farengeyt**, `F = 32 + 1.8·t` (ya'ni θ₀ = 32, θ₁ = 1.8).
+- Kurs davomida asosiy misol: **Selsiy → Farengeyt**, $F = 32 + 1.8t$ (ya'ni θ₀ = 32, θ₁ = 1.8).
 
 ### Bir o'zgaruvchili chiziqli regressiya
-- **Gipoteza:** `hθ(x) = θ₀ + θ₁x`  (yoki `y = b + wx`)
+- **Gipoteza:** $h_\theta(x) = \theta_0 + \theta_1 x$  (yoki $y = b + wx$)
 - **Xarajat (cost) funksiyasi — kvadrat xato:**
 
-  `J(θ₀, θ₁) = 1/(2m) · Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)²`
+  $J(\theta_0, \theta_1) = \frac{1}{2m}\sum_{i=1}^{m} \left(h_\theta(x^{(i)}) - y^{(i)}\right)^2$
 
-- **Maqsad:** `min J(θ₀, θ₁)`.
+- **Maqsad:** $\min J(\theta_0, \theta_1)$.
 
-**Slayddagi misol** (`hθ(x) = θ₁x`, ma'lumot (1,1), (2,2), (3,3)):
-- `J(1) = 0`
-- `J(0.5) = 1/6 · (0.25 + 1 + 2.25) = 3.5/6 ≈ 0.58`
-- `J(0) = 1/6 · (1 + 4 + 9) = 14/6 ≈ 2.33`
+**Slayddagi misol** ($h_\theta(x) = \theta_1 x$, ma'lumot (1,1), (2,2), (3,3)):
+- $J(1) = 0$
+- $J(0.5) = \frac{1}{6}(0.25 + 1 + 2.25) = \frac{3.5}{6} \approx 0.58$
+- $J(0) = \frac{1}{6}(1 + 4 + 9) = \frac{14}{6} \approx 2.33$
 
 ### Gradient descent
+```math
+\text{yaqinlashguncha takrorla:}\quad \theta_j := \theta_j - \alpha \frac{\partial J}{\partial \theta_j} \qquad (j = 0 \text{ va } j = 1 \text{ uchun BIR VAQTDA})
 ```
-takrorla (yaqinlashguncha) {
-    θj := θj − α · ∂J/∂θj        (j = 0 va j = 1 uchun BIR VAQTDA yangilanadi)
-}
-∂J/∂θ0 = (1/m) Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)
-∂J/∂θ1 = (1/m) Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾) · x⁽ⁱ⁾
+
+```math
+\frac{\partial J}{\partial \theta_0} = \frac{1}{m}\sum_{i=1}^{m}\left(h_\theta(x^{(i)}) - y^{(i)}\right) \qquad
+\frac{\partial J}{\partial \theta_1} = \frac{1}{m}\sum_{i=1}^{m}\left(h_\theta(x^{(i)}) - y^{(i)}\right) x^{(i)}
 ```
 - **α (learning rate):** juda kichik bo'lsa — sekin; juda katta bo'lsa — minimumdan o'tib ketadi, yaqinlashmaydi yoki hatto uzoqlashadi (diverge).
 - Hosila musbat (musbat qiyalik) bo'lsa θ kamayadi, manfiy bo'lsa — oshadi. Minimumda hosila = 0, θ o'zgarmaydi.
 - α o'zgarmas bo'lsa ham minimumga yaqinlashadi, chunki gradient kichrayib, qadamlar **avtomatik kichrayadi**.
 
 ### Ko'p o'zgaruvchili regressiya va vektor ko'rinish
-- `h(x) = θ₀x₀ + θ₁x₁ + … + θₙxₙ`, bunda **x₀ = 1** (bias uchun birlar ustuni qo'shiladi: `np.hstack((ones, X))`).
-- Matritsa ko'rinishi: `h = Xθ`
-- Vektorli gradient descent: `θ := θ − α · (1/m) · Xᵀ(Xθ − y)`
+- $h(x) = \theta_0 x_0 + \theta_1 x_1 + \dots + \theta_n x_n$, bunda **x₀ = 1** (bias uchun birlar ustuni qo'shiladi: `np.hstack((ones, X))`).
+- Matritsa ko'rinishi: $h = X\theta$
+- Vektorli gradient descent: $\theta := \theta - \alpha \frac{1}{m} X^T (X\theta - y)$
 
-Slayddagi misol: `X` (5 × 4, birlar ustuni bilan), `y = [50, 59, 68, 77, 86]ᵀ`, θ = 0 → boshlang'ich `J = 2393`. α = 0.001 bilan 1-iteratsiyadan keyin `θ ≈ [1.45, 1.527, 0.369, 0.06]`, `J ≈ 62.6`.
+Slayddagi misol: `X` (5 × 4, birlar ustuni bilan), $y = [50, 59, 68, 77, 86]^T$, θ = 0 → boshlang'ich $J = 2393$. α = 0.001 bilan 1-iteratsiyadan keyin $\theta \approx [1.45, 1.527, 0.369, 0.06]$, $J \approx 62.6$.
 
 ### Normal tenglama (yopiq yechim)
-`θ = (XᵀX)⁻¹ Xᵀy`
+$\theta = (X^T X)^{-1} X^T y$
 
 | Gradient Descent | Normal Equation |
 |---|---|
@@ -148,7 +149,7 @@ Slayddagi misol: `X` (5 × 4, birlar ustuni bilan), `y = [50, 59, 68, 77, 86]ᵀ
 `x_norm = (x − mean) / std`. **Mean va std faqat train to'plamdan olinadi**, test ham shu qiymatlar bilan normallashtiriladi. Normallashtirish katta qiymatli feature'larda gradient descentni ancha tezlashtiradi (notebookda α = 0.01 bilan 1000 iteratsiya yetadi).
 
 ### Polinomial regressiya
-- Yangi feature'lar yasaladi: `x → [1, x, x², x³, …]`, keyin oddiy chiziqli regressiya o'qitiladi.
+- Yangi feature'lar yasaladi: $x \to [1, x, x^2, x^3, \dots]$, keyin oddiy chiziqli regressiya o'qitiladi.
 - **Muhim:** model **parametrlarga nisbatan chiziqli** bo'lib qoladi; "polinomial" faqat feature'lar shaklini bildiradi.
 - `sklearn`: `make_pipeline(PolynomialFeatures(degree=2), LinearRegression())`.
 - **degree** — asosiy giperparametr: past daraja → underfitting, juda yuqori → overfitting (train R² oshadi, test R² bilan oraliq kengayadi).
@@ -160,38 +161,39 @@ Slayddagi misol: `X` (5 × 4, birlar ustuni bilan), `y = [50, 59, 68, 77, 86]ᵀ
 **Notebook:** `logistic_regression.ipynb`
 
 ### Nima uchun chiziqli regressiya tasnifga yaramaydi
-`hθ(x) = Xθ` 1 dan katta yoki 0 dan kichik qiymat berishi mumkin, outlier'lar esa 0.5 chegarasini siljitib yuboradi. Bizga `0 ≤ hθ(x) ≤ 1` kerak.
+$h_\theta(x) = X\theta$ 1 dan katta yoki 0 dan kichik qiymat berishi mumkin, outlier'lar esa 0.5 chegarasini siljitib yuboradi. Bizga $0 \le h_\theta(x) \le 1$ kerak.
 
 ### Model
-- **Sigmoid (logistik) funksiya:** `g(z) = 1 / (1 + e⁻ᶻ)`, `hθ(x) = g(Xθ)`
-- `g(0) = 0.5`; z ≥ 0 bo'lsa g(z) ≥ 0.5 → y = 1 deb bashorat qilinadi.
-- **Talqin:** `hθ(x) = P(y = 1 | x; θ)`. Masalan, `hθ(x) = 0.7` → o'simta xavfli bo'lish ehtimoli 70%. `P(y=0|x) = 1 − P(y=1|x)`.
+- **Sigmoid (logistik) funksiya:** $g(z) = \frac{1}{1 + e^{-z}}$, $h_\theta(x) = g(X\theta)$
+- $g(0) = 0.5$; z ≥ 0 bo'lsa g(z) ≥ 0.5 → y = 1 deb bashorat qilinadi.
+- **Talqin:** $h_\theta(x) = P(y = 1 \mid x; \theta)$. Masalan, $h_\theta(x) = 0.7$ → o'simta xavfli bo'lish ehtimoli 70%. $P(y=0 \mid x) = 1 - P(y=1 \mid x)$.
 
 ### Qaror chegarasi (decision boundary)
-Misol: θ = [−3, 1, 1] → `y = 1`, agar `−3 + x₁ + x₂ ≥ 0`, ya'ni `x₁ + x₂ ≥ 3`. Chegara: `x₁ + x₂ = 3` (bu chiziqda hθ = 0.5). Polinomial feature'lar bilan chegara egri (masalan, aylana) bo'lishi mumkin.
+Misol: θ = [−3, 1, 1] → $y = 1$, agar $-3 + x_1 + x_2 \ge 0$, ya'ni $x_1 + x_2 \ge 3$. Chegara: $x_1 + x_2 = 3$ (bu chiziqda hθ = 0.5). Polinomial feature'lar bilan chegara egri (masalan, aylana) bo'lishi mumkin.
 
 ### Xarajat funksiyasi (log loss / binary cross-entropy)
+```math
+\text{Cost} = \begin{cases} -\log h_\theta(x) & \text{agar } y = 1 \\ -\log\left(1 - h_\theta(x)\right) & \text{agar } y = 0 \end{cases}
 ```
-Cost = −log(hθ(x))        agar y = 1
-Cost = −log(1 − hθ(x))    agar y = 0
 
-J(θ) = −(1/m) Σ [ y⁽ⁱ⁾ log hθ(x⁽ⁱ⁾) + (1 − y⁽ⁱ⁾) log(1 − hθ(x⁽ⁱ⁾)) ]
+```math
+J(\theta) = -\frac{1}{m}\sum_{i=1}^{m}\left[y^{(i)}\log h_\theta(x^{(i)}) + \left(1 - y^{(i)}\right)\log\left(1 - h_\theta(x^{(i)})\right)\right]
 ```
 Mantiq: y = 1 bo'lganda model hθ → 0 desa, xarajat → ∞.
 
-Gradient descent qoidasi chiziqli regressiyadagi bilan **bir xil ko'rinishda**: `θj := θj − (α/m) Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾) xj⁽ⁱ⁾`. Farqi shundaki, bu yerda hθ — sigmoid.
+Gradient descent qoidasi chiziqli regressiyadagi bilan **bir xil ko'rinishda**: $\theta_j := \theta_j - \frac{\alpha}{m}\sum_{i=1}^{m} \left(h_\theta(x^{(i)}) - y^{(i)}\right) x_j^{(i)}$. Farqi shundaki, bu yerda hθ — sigmoid.
 
-**Slayddagi misol:** θ = 0 → barcha hθ = 0.5 → `J = −log(0.5) = 0.693`. Keyingi iteratsiyalarda J = 0.638, 0.595, …
+**Slayddagi misol:** θ = 0 → barcha hθ = 0.5 → $J = -\log(0.5) = 0.693$. Keyingi iteratsiyalarda J = 0.638, 0.595, …
 
 ### Ko'p sinfli tasnif — One-vs-All (One-vs-Rest)
-Har bir sinf `i` uchun alohida logistik klassifikator `hθ⁽ⁱ⁾(x) = P(y = i | x)` o'qitiladi ("i-sinf" va "qolganlari"). Yangi `x` uchun `max hθ⁽ⁱ⁾(x)` beradigan sinf tanlanadi. K ta sinf → K ta klassifikator.
+Har bir sinf `i` uchun alohida logistik klassifikator $h_\theta^{(i)}(x) = P(y = i \mid x)$ o'qitiladi ("i-sinf" va "qolganlari"). Yangi `x` uchun $\max_i h_\theta^{(i)}(x)$ beradigan sinf tanlanadi. K ta sinf → K ta klassifikator.
 
 ### Overfitting va regulyarizatsiya
 - **Underfit = yuqori bias** (juda sodda model), **overfit = yuqori variance** (train'da J ≈ 0, yangi ma'lumotda yomon).
 - Yechimlar: (1) feature sonini kamaytirish (qo'lda yoki model tanlash algoritmi); (2) **regulyarizatsiya** — barcha feature'lar qoladi, lekin θj qiymatlari kichraytiriladi.
-- **L2 (Ridge):** `J(θ) = 1/(2m) [Σ(hθ − y)² + λ Σⱼ₌₁ⁿ θj²]`
-- Gradient: `θ₀` **regulyarizatsiya qilinmaydi**; `j ≥ 1` uchun: `θj := θj − α[(1/m)Σ(hθ − y)xj + (λ/m)θj]`
-- Logistik regressiya uchun ham xuddi shunday: J ga `+ λ/(2m) Σ θj²` qo'shiladi.
+- **L2 (Ridge):** $J(\theta) = \frac{1}{2m}\left[\sum (h_\theta - y)^2 + \lambda\sum_{j=1}^{n} \theta_j^2\right]$
+- Gradient: $\theta_0$ **regulyarizatsiya qilinmaydi**; $j \ge 1$ uchun: $\theta_j := \theta_j - \alpha\left[\frac{1}{m}\sum (h_\theta - y)x_j + \frac{\lambda}{m}\theta_j\right]$
+- Logistik regressiya uchun ham xuddi shunday: J ga $+ \frac{\lambda}{2m}\sum \theta_j^2$ qo'shiladi.
 - λ juda katta → underfitting; λ = 0 → regulyarizatsiya yo'q.
 
 ---
@@ -206,12 +208,12 @@ Umumlashtirish qobiliyati (overfit/underfit), model tanlash, giperparametrlarni 
 ### Regressiya metrikalari
 | Metrika | Formula | Izoh |
 |---|---|---|
-| MSE | `(1/m) Σ (ŷ − y)²` | Katta xatolarga sezgir |
-| RMSE | `√MSE` | Target bilan bir xil birlikda |
-| MAE | `(1/m) Σ |ŷ − y|` | Katta xatolarga kamroq sezgir |
-| R² | `1 − Σ(y − ŷ)² / Σ(y − ȳ)²` | 1 ga yaqin — yaxshi; 0 — o'rtachadan yaxshi emas |
+| MSE | $\frac{1}{m}\sum (\hat{y} - y)^2$ | Katta xatolarga sezgir |
+| RMSE | $\sqrt{\text{MSE}}$ | Target bilan bir xil birlikda |
+| MAE | $\frac{1}{m}\sum \lvert \hat{y} - y \rvert$ | Katta xatolarga kamroq sezgir |
+| R² | $1 - \frac{\sum (y - \hat{y})^2}{\sum (y - \bar{y})^2}$ | 1 ga yaqin — yaxshi; 0 — o'rtachadan yaxshi emas |
 
-> Diqqat: slaydda R² maxrajida `h` yozilgan, to'g'risi `Σ(y⁽ⁱ⁾ − ȳ)²` (notebookda to'g'ri).
+> Diqqat: slaydda R² maxrajida `h` yozilgan, to'g'risi $\sum (y^{(i)} - \bar{y})^2$ (notebookda to'g'ri).
 
 ### Tasnif metrikalari — confusion matrix
 |  | Bashorat: Positive | Bashorat: Negative |
@@ -233,13 +235,13 @@ Umumlashtirish qobiliyati (overfit/underfit), model tanlash, giperparametrlarni 
 ## 5. Naive Bayes va KNN (3.2)
 
 ### Bayes teoremasi
-`P(A | B) = P(B | A) · P(A) / P(B)`
+$P(A \mid B) = \frac{P(B \mid A) P(A)}{P(B)}$
 
 Tanga misoli: {HH, HT, TH, TT}. P(ikki gerb) = 1/4, P(kamida bitta raqam) = 3/4. P(2-tanga gerb | 1-tanga raqam) = 0.5·0.5/0.5 = 0.5.
 
 ### Naive Bayes klassifikatori
 - "Naive" — feature'lar **sinf berilganda o'zaro mustaqil** deb faraz qilinadi:
-  `P(sinf | x₁,…,xₙ) ∝ P(x₁|sinf) · … · P(xₙ|sinf) · P(sinf)`
+  $P(\text{sinf} \mid x_1, \dots, x_n) \propto P(x_1 \mid \text{sinf}) \cdots P(x_n \mid \text{sinf}) \cdot P(\text{sinf})$
 - Qadamlar: chastota jadvali → likelihood jadvali → har sinf uchun ko'paytma → normallashtirish → eng katta ehtimollikli sinf.
 
 **Do'kon misoli** (15 ta yozuv: Buy = Yes 10, No 5):
@@ -270,9 +272,9 @@ Holiday + Discount = Yes + Free delivery = Yes:
 - **Non-parametric** (parametr o'rganmaydi) va **lazy** ("dangasa") algoritm: o'quv to'plamini xotirada saqlaydi, hisob-kitob faqat bashorat paytida bo'ladi.
 - Algoritm: (1) yangi nuqtadan barcha nuqtalargacha masofa → (2) saralash/rank → (3) eng yaqin k ta qo'shni → tasnifda **ko'pchilik ovozi**, regressiyada **o'rtacha**.
 - **Masofalar:**
-  - Evklid: `√Σ(xi − yi)²` — uzluksiz feature'lar uchun standart.
-  - Manxetten: `Σ|xi − yi|` — grid bo'ylab yurish, butun sonli feature'lar.
-  - Minkovskiy: `(Σ|xi − yi|ᵖ)^(1/p)`; p = 1 → Manxetten, p = 2 → Evklid.
+  - Evklid: $\sqrt{\sum (x_i - y_i)^2}$ — uzluksiz feature'lar uchun standart.
+  - Manxetten: $\sum \lvert x_i - y_i \rvert$ — grid bo'ylab yurish, butun sonli feature'lar.
+  - Minkovskiy: $\left(\sum \lvert x_i - y_i \rvert^p\right)^{1/p}$; p = 1 → Manxetten, p = 2 → Evklid.
 - **Iris misoli:** yangi nuqta (5.2, 3.1), k = 3 → eng yaqinlar 0.22, 0.36, 0.608 (uchalasi Setosa) → **Setosa**.
 - **k ni tanlash:** turli k uchun xato hisoblanib, **elbow point** tanlanadi (slaydda k = 5). Kichik k → overfitting (shovqinga sezgir), katta k → bashorat "silliqlashadi", k = N bo'lsa doim ko'pchilik sinf.
 - **Afzalliklar:** oddiy, yangi ma'lumotga tez moslashadi, giperparametrlar kam (k va masofa).
@@ -290,9 +292,11 @@ Holiday + Discount = Yes + Free delivery = Yes:
 - Farazlar/xususiyatlar: overfittingga moyil, outlier'larga sezgir, yo'qolgan qiymatlar oldindan qayta ishlanishi kerak.
 
 ### Entropiya va Information Gain
-```
-E(S) = −p₊ log₂ p₊ − p₋ log₂ p₋
-IG(S, a) = E(S) − Σᵥ (|Sᵥ| / |S|) · E(Sᵥ)
+```math
+\begin{aligned}
+E(S) &= -p_{+}\log_2 p_{+} - p_{-}\log_2 p_{-} \\
+IG(S, a) &= E(S) - \sum_{v} \frac{\lvert S_v \rvert}{\lvert S \rvert}\, E(S_v)
+\end{aligned}
 ```
 - E = 0 → toza (pure) tugun; ikki sinf teng bo'lsa E = 1 (maksimal aralashganlik).
 - Entropiya qanchalik yuqori bo'lsa, tozalik shunchalik past.
@@ -328,24 +332,24 @@ IG(S, a) = E(S) − Σᵥ (|Sᵥ| / |S|) · E(Sᵥ)
 - Tavsiya: avval logistik regressiyani sinang, yetarli bo'lmasa — kernelsiz SVM; ular o'xshash natija beradi.
 
 ### Matematika
-- Gipertekislik: `w·x + b = 0` (w — normal vektor, b — siljish).
-- Qaror qoidasi: `w·x + b ≥ 0` → musbat, aks holda manfiy.
-- Margin chiziqlari: `w·x + b = +1` (L1) va `w·x + b = −1` (L2).
-- Shart (y ∈ {−1, +1}): `yᵢ(w·xᵢ + b) ≥ 1`.
-- Margin kengligi: `d = 2 / ‖w‖` → maksimallashtirish ⇔ **`min ½‖w‖²`** (hard margin).
-- Dot product: `A·B = |A| cos θ · |B|`; nuqta qaysi tomonda ekanini aniqlash uchun x ni w ga proyeksiya qilamiz (w birlik vektor bo'lishi kerak).
+- Gipertekislik: $w \cdot x + b = 0$ (w — normal vektor, b — siljish).
+- Qaror qoidasi: $w \cdot x + b \ge 0$ → musbat, aks holda manfiy.
+- Margin chiziqlari: $w \cdot x + b = +1$ (L1) va $w \cdot x + b = -1$ (L2).
+- Shart (y ∈ {−1, +1}): $y_i(w \cdot x_i + b) \ge 1$.
+- Margin kengligi: $d = \frac{2}{\lVert w \rVert}$ → maksimallashtirish ⇔ **$\min \frac{1}{2}\lVert w \rVert^2$** (hard margin).
+- Dot product: $A \cdot B = \lvert A \rvert \cos\theta \cdot \lvert B \rvert$; nuqta qaysi tomonda ekanini aniqlash uchun x ni w ga proyeksiya qilamiz (w birlik vektor bo'lishi kerak).
 
 ### Soft margin
-`J(w, b) = ½‖w‖² + C · Σ max(0, 1 − yᵢ(wᵀxᵢ + b))`  (hinge loss; ζᵢ — slack o'zgaruvchilar)
+$J(w, b) = \frac{1}{2}\lVert w \rVert^2 + C\sum \max\left(0, 1 - y_i(w^T x_i + b)\right)$  (hinge loss; ζᵢ — slack o'zgaruvchilar)
 - To'g'ri tasniflangan nuqtalar uchun ζ = 0; noto'g'ri tasniflanganlar uchun ζ — o'z margin chizig'igacha masofa.
 - **Katta C** → buzilishlar qattiq jazolanadi → tor margin, kam xato (overfitting xavfi).
 - **Kichik C** → ko'proq buzilishga ruxsat → keng margin, silliqroq chegara.
 
 ### Kernel trick
 - Chiziqli ajralmaydigan ma'lumotni yuqoriroq o'lchamga ko'chiramiz (φ), u yerda gipertekislik ishlaydi.
-- SVM dual masalasi faqat skalyar ko'paytmalarni talab qiladi, shuning uchun φ ni aniq hisoblamasdan `K(xi, xj) = φ(xi)ᵀφ(xj)` ishlatiladi.
-- **Polinomial:** `K = (γ xᵀz + r)ᵈ`. Misol: `(xᵀz)² = φ(x)ᵀφ(z)`, bunda `φ(x) = (x₁², √2·x₁x₂, x₂²)` — 2D dan 3D ga.
-- **RBF (Gauss):** `K = exp(−γ‖x − z‖²)` — cheksiz o'lchamli; masofa 0 → 1, uzoq → 0. Kichik γ → keng "do'ngliklar", deyarli chiziqli chegara (underfit); katta γ → har nuqta "orol" (overfit, deyarli hamma nuqta support vector).
+- SVM dual masalasi faqat skalyar ko'paytmalarni talab qiladi, shuning uchun φ ni aniq hisoblamasdan $K(x_i, x_j) = \varphi(x_i)^T \varphi(x_j)$ ishlatiladi.
+- **Polinomial:** $K = (\gamma x^T z + r)^d$. Misol: $(x^T z)^2 = \varphi(x)^T \varphi(z)$, bunda $\varphi(x) = (x_1^2, \sqrt{2}x_1 x_2, x_2^2)$ — 2D dan 3D ga.
+- **RBF (Gauss):** $K = \exp\left(-\gamma \lVert x - z \rVert^2\right)$ — cheksiz o'lchamli; masofa 0 → 1, uzoq → 0. Kichik γ → keng "do'ngliklar", deyarli chiziqli chegara (underfit); katta γ → har nuqta "orol" (overfit, deyarli hamma nuqta support vector).
 - **Sigmoid:** neyron tarmoqqa o'xshash.
 - Kernel tanlash — giperparametr sozlash orqali.
 - Afzalliklar: yuqori o'lchamlarda samarali, kernel bilan murakkab masalalar, outlier'larga kam sezgir, rasm tasnifi. Kamchiliklar: kernel tanlash qiyin, katta ma'lumotda sekin/yomon, C va γ ni sozlash qiyin.
@@ -381,8 +385,8 @@ Titanic'da: `deck` (77% yo'q) → o'chirildi; `age` (~20%) → KNN Imputer; `emb
 Aniq dublikat: `df.drop_duplicates()`. Deyarli dublikat (xatolar, format): recordlinkage, dedupe.
 
 ### Outlier'lar
-- **IQR:** Q1 = 25-, Q3 = 75-persentil, IQR = Q3 − Q1; chegaralar `Q1 − 1.5·IQR` va `Q3 + 1.5·IQR`. Taqsimotga faraz qilmaydi.
-- **Z-score:** `z = (x − μ)/σ`, `|z| > 3` → outlier. Normal taqsimotni faraz qiladi.
+- **IQR:** Q1 = 25-, Q3 = 75-persentil, IQR = Q3 − Q1; chegaralar $Q_1 - 1.5 \cdot IQR$ va $Q_3 + 1.5 \cdot IQR$. Taqsimotga faraz qilmaydi.
+- **Z-score:** $z = \frac{x - \mu}{\sigma}$, `|z| > 3` → outlier. Normal taqsimotni faraz qiladi.
 - **ML usullari:** Isolation Forest (anomaliyani ajratish uchun kam split kerak), Local Outlier Factor (zichlikka asoslangan), Autoencoder (katta rekonstruksiya xatosi).
 - Titanic: `fare` outlier'lari o'chirilmadi, **clipping** qilindi (1-klass yo'lovchilari haqiqatan qimmat to'lagan).
 
@@ -392,9 +396,9 @@ Completeness, Accuracy, Consistency, Timeliness, Uniqueness, Validity. Vositalar
 ### Masshtablash (scaling)
 | Usul | Formula | Natija | Outlier'ga sezgirlik | Qachon |
 |---|---|---|---|---|
-| Min-Max | `(x − min)/(max − min)` | [0, 1] | Juda sezgir | NN, KNN, SVM |
-| Standardization (Z-score) | `(x − μ)/σ` | μ = 0, σ = 1 | Sezgir | Chiziqli/logistik regressiya, PCA |
-| Robust | `(x − median)/(Q3 − Q1)` | Medianaga markazlashgan | Chidamli | Outlier'lar ko'p bo'lsa |
+| Min-Max | $\frac{x - \min}{\max - \min}$ | [0, 1] | Juda sezgir | NN, KNN, SVM |
+| Standardization (Z-score) | $\frac{x - \mu}{\sigma}$ | μ = 0, σ = 1 | Sezgir | Chiziqli/logistik regressiya, PCA |
+| Robust | $\frac{x - \text{median}}{Q_3 - Q_1}$ | Medianaga markazlashgan | Chidamli | Outlier'lar ko'p bo'lsa |
 
 **OLTIN QOIDA: scaler/encoder/imputer faqat TRAIN'da `fit` qilinadi; testda faqat `transform`.** Aks holda **data leakage** bo'ladi: metrikalar zo'r ko'rinadi, ishlab chiqarishda model yiqiladi.
 
@@ -463,11 +467,11 @@ Vositalar: pandas (< 1 GB), Polars (tez), Dask (1–100 GB), DuckDB (SQL), PySpa
 - Bosh komponentalar — boshlang'ich o'zgaruvchilarning **chiziqli kombinatsiyalari**, o'zaro **korrelyatsiyasiz** (perpendikulyar). PC1 — **maksimal dispersiya** yo'nalishi, PC2 — undan keyingi va PC1 ga perpendikulyar va hokazo. p ta o'zgaruvchi → p ta komponenta.
 - Kamchilik: komponentalarni talqin qilish qiyin (real ma'nosi yo'q).
 - **Qadamlar:**
-  1. O'rtachani hisoblash va markazlashtirish: `X_c = X − X̄`
-  2. Kovariatsiya matritsasi: `Cov(x, y) = 1/(n − 1) Σ(xi − x̄)(yi − ȳ)`
-  3. Xos qiymatlar: `det(S − λI) = 0`
-  4. Xos vektorlar: `(S − λI)u = 0` (normallashtiriladi)
-  5. Proyeksiya: `PC1 = X_c · u₁` (eng katta λ ga mos vektor)
+  1. O'rtachani hisoblash va markazlashtirish: $X_c = X - \bar{X}$
+  2. Kovariatsiya matritsasi: $\text{Cov}(x, y) = \frac{1}{n - 1}\sum (x_i - \bar{x})(y_i - \bar{y})$
+  3. Xos qiymatlar: $\det(S - \lambda I) = 0$
+  4. Xos vektorlar: $(S - \lambda I)u = 0$ (normallashtiriladi)
+  5. Proyeksiya: $PC_1 = X_c u_1$ (eng katta λ ga mos vektor)
 
 **Slayd misoli:** X = [(4,11), (8,4), (13,5), (7,14)]
 - X̄ = (8, 8.5); S = [[14, −11], [−11, 23]]
@@ -484,44 +488,50 @@ Notebookda: 800 feature'li ma'lumot PCA bilan 50 ga kamaytirilib, SVM va RF aniq
 **Notebook:** `Neural_Network.ipynb`
 
 ### Perceptron
-`ŷ = g(w₀ + Σ xᵢwᵢ)` — kirishlar × og'irliklar → yig'indi + bias → nochiziqli aktivatsiya g.
+$\hat{y} = g\left(w_0 + \sum x_i w_i\right)$ — kirishlar × og'irliklar → yig'indi + bias → nochiziqli aktivatsiya g.
 - Multi-output perceptron: har chiqish uchun alohida z.
-- Bir yashirin qatlamli tarmoq: `zᵢ = w₀,ᵢ⁽¹⁾ + Σ xⱼwⱼ,ᵢ⁽¹⁾`, `aᵢ = g(zᵢ)`, `ŷ = g(w⁽²⁾ᵀa + b⁽²⁾)`.
+- Bir yashirin qatlamli tarmoq: $z_i = w_{0,i}^{(1)} + \sum_j x_j w_{j,i}^{(1)}$, $a_i = g(z_i)$, $\hat{y} = g\left(w^{(2)T} a + b^{(2)}\right)$.
 - Ko'p qatlam (deep) = qatlamlarni ketma-ket ulash.
 
 ### Loss funksiyalari
-- **Binary cross-entropy** — 0 va 1 orasidagi ehtimollik chiqaradigan modellar (tasnif): `J = −(1/m)Σ[y log ŷ + (1 − y) log(1 − ŷ)]`
-- **MSE** — uzluksiz chiqishli regressiya: `J = (1/m)Σ(ŷ − y)²`
+- **Binary cross-entropy** — 0 va 1 orasidagi ehtimollik chiqaradigan modellar (tasnif): $J = -\frac{1}{m}\sum \left[y \log \hat{y} + (1 - y)\log(1 - \hat{y})\right]$
+- **MSE** — uzluksiz chiqishli regressiya: $J = \frac{1}{m}\sum (\hat{y} - y)^2$
 
 ### O'qitish (gradient descent)
 1. Og'irliklarni **tasodifiy** initsializatsiya qilish.
-2. Yaqinlashguncha: gradientni hisoblash `∂J/∂W`; yangilash `W := W − α ∂J/∂W`.
+2. Yaqinlashguncha: gradientni hisoblash $\frac{\partial J}{\partial W}$; yangilash $W := W - \alpha \frac{\partial J}{\partial W}$.
 3. Og'irliklarni qaytarish.
 
 ### Forward va backpropagation (2–2–1 tarmoq misoli)
 Forward:
+```math
+\begin{aligned}
+a_1 &= g(x_1 w_{11} + x_2 w_{13} + b_{11}) \\
+a_2 &= g(x_1 w_{12} + x_2 w_{14} + b_{12}) \\
+\hat{y} &= g(a_1 w_{21} + a_2 w_{22} + b_2)
+\end{aligned}
 ```
-a1 = g(x1·w11 + x2·w13 + b11)
-a2 = g(x1·w12 + x2·w14 + b12)     (slaydda w12 ikki marta yozilgan — to'g'risi w14)
-ŷ  = g(a1·w21 + a2·w22 + b2)
-```
-Backprop (MSE, `Loss = (ŷ − y)²`) — **zanjir qoidasi (chain rule)**:
-```
-∂L/∂ŷ   = 2(ŷ − y)
-∂L/∂w21 = ∂L/∂ŷ · ∂ŷ/∂w21
-∂L/∂w11 = ∂L/∂ŷ · ∂ŷ/∂a1 · ∂a1/∂w11
-```
-Keyin barcha 9 parametr bir vaqtda yangilanadi: `w := w − α·∂L/∂w`.
+(Slaydda $w_{12}$ ikki marta yozilgan — to'g'risi $w_{14}$.)
 
-Vektorli ko'rinish (notebookdan): `Z1 = XW1 + b1`, `ŷ = Z1W2 + b2`, `dL/dŷ = 2(ŷ − y)/m`, `dW2 = Z1ᵀ · dL/dŷ`.
+Backprop (MSE, $\text{Loss} = (\hat{y} - y)^2$) — **zanjir qoidasi (chain rule)**:
+```math
+\begin{aligned}
+\frac{\partial L}{\partial \hat{y}} &= 2(\hat{y} - y) \\
+\frac{\partial L}{\partial w_{21}} &= \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial w_{21}} \\
+\frac{\partial L}{\partial w_{11}} &= \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial a_1} \cdot \frac{\partial a_1}{\partial w_{11}}
+\end{aligned}
+```
+Keyin barcha 9 parametr bir vaqtda yangilanadi: $w := w - \alpha \frac{\partial L}{\partial w}$.
+
+Vektorli ko'rinish (notebookdan): $Z_1 = XW_1 + b_1$, $\hat{y} = Z_1 W_2 + b_2$, $\frac{dL}{d\hat{y}} = \frac{2(\hat{y} - y)}{m}$, $dW_2 = Z_1^T \cdot \frac{dL}{d\hat{y}}$.
 
 ### Aktivatsiya funksiyalari
 | Funksiya | Formula | Diapazon | Izoh |
 |---|---|---|---|
-| Sigmoid | `1/(1 + e⁻ᶻ)` | (0, 1) | Ehtimollik chiqishi; katta |z| da gradient yo'qoladi |
-| Tanh | `(eᶻ − e⁻ᶻ)/(eᶻ + e⁻ᶻ)` | (−1, 1) | Nolga markazlashgan |
+| Sigmoid | $\frac{1}{1 + e^{-z}}$ | (0, 1) | Ehtimollik chiqishi; katta |z| da gradient yo'qoladi |
+| Tanh | $\frac{e^{z} - e^{-z}}{e^{z} + e^{-z}}$ | (−1, 1) | Nolga markazlashgan |
 | ReLU | `max(0, z)` | [0, ∞) | Tez, yashirin qatlamlarda standart; manfiylarda gradient 0 ("o'lik neyron") |
-| Leaky ReLU | `max(αz, z)`, α ≈ 0.01 | (−∞, ∞) | O'lik neyron muammosini kamaytiradi |
+| Leaky ReLU | $\max(\alpha z, z)$, α ≈ 0.01 | (−∞, ∞) | O'lik neyron muammosini kamaytiradi |
 
 **Nochiziqlilik nega kerak:** aktivatsiyasiz qatlamlar zanjiri bitta chiziqli funksiyaga teng (notebookdagi birinchi regressiya tarmog'ida aktivatsiya yo'q, shuning uchun u aslida chiziqli regressiya).
 
@@ -648,7 +658,7 @@ Parametrlar (bias'siz):
 - **Segmentatsiya** — piksel darajasida.
 
 ### Lokalizatsiya uchun target vektor
-`y = [Pc, bx, by, bh, bw, c1, c2, c3]`
+$y = [P_c, b_x, b_y, b_h, b_w, c_1, c_2, c_3]$
 - Pc — obyekt bormi (1/0); (bx, by) — markaz, bh, bw — balandlik/kenglik (rasm o'lchamiga nisbatan, (0,0) — yuqori chap, (1,1) — pastki o'ng); c1..c3 — sinflar (piyoda, mashina, mototsikl).
 - Loss: Pc = 1 bo'lsa barcha komponentlar bo'yicha kvadrat xato; **Pc = 0 bo'lsa faqat (ŷ₁ − y₁)²** (qolganlari "farqi yo'q"). Amalda: Pc uchun logistik loss, qutilar uchun MSE, sinflar uchun softmax.
 - **Landmark detection:** muhim nuqtalar koordinatalari (masalan, yuzda 68 nuqta, tanada pozitsiya nuqtalari).
@@ -657,7 +667,7 @@ Parametrlar (bias'siz):
 Turli o'lchamdagi oynani rasm bo'ylab siljitib, har birini ConvNet'ga berish. Eng katta kamchiligi — **hisoblash narxi**. Konvolyutsion implementatsiyasi tezroq, lekin qutilar unchalik aniq emas.
 
 ### IoU (Intersection over Union)
-`IoU = kesishma yuzasi / birlashma yuzasi`. Odatda **IoU ≥ 0.5** bo'lsa "to'g'ri". Ikki qutining ustma-ust tushish o'lchovi.
+$\text{IoU} = \frac{\text{kesishma yuzasi}}{\text{birlashma yuzasi}}$. Odatda **IoU ≥ 0.5** bo'lsa "to'g'ri". Ikki qutining ustma-ust tushish o'lchovi.
 
 ### Non-Max Suppression (NMS)
 Bir obyektga tegishli takroriy qutilarni olib tashlaydi:
@@ -677,17 +687,17 @@ Bir obyektga tegishli takroriy qutilarni olib tashlaydi:
 - Oldindan belgilangan o'lcham va **aspect ratio**ga ega to'rtburchaklar; o'qitishda **o'rganilmaydi**. Har bir grid katagida bir nechtasi.
 - Ground truth IoU'si **eng katta** bo'lgan anchor'ga biriktiriladi (slayd: IoU 0.75 / 0.80 / 0.45 → 2-anchor).
 - Model offset va masshtabni bashorat qiladi:
-  - `bx = σ(tx) + cx`, `by = σ(ty) + cy` (cx, cy — grid katagining yuqori chap burchagi)
-  - `bw = pw · e^(tw)`, `bh = ph · e^(th)` (pw, ph — anchor o'lchamlari)
+  - $b_x = \sigma(t_x) + c_x$, $b_y = \sigma(t_y) + c_y$ (cx, cy — grid katagining yuqori chap burchagi)
+  - $b_w = p_w e^{t_w}$, $b_h = p_h e^{t_h}$ (pw, ph — anchor o'lchamlari)
 - Keyin: past confidence'li qutilar filtrlanadi, NMS qo'llanadi.
 - Foyda: ko'p masshtabli aniqlash, turli aspect ratio, prediksiyani soddalashtirish, bitta katakda bir nechta obyekt.
 - Ishlatilishi: SSD ("default boxes"), Faster R-CNN (RPN ichida), YOLOv2 va keyingilari.
-- **YOLO chiqish o'lchami:** `grid × grid × anchorlar × (5 + sinflar)`. Misol: 3×3 grid, 2 anchor, 3 sinf → **3×3×2×8**.
+- **YOLO chiqish o'lchami:** $\text{grid} \times \text{grid} \times \text{anchorlar} \times (5 + \text{sinflar})$. Misol: 3×3 grid, 2 anchor, 3 sinf → **3×3×2×8**.
 - Anchor'siz: obyekt markazi tushgan katakka biriktiriladi; anchor bilan: markaz tushgan katak **va** eng katta IoU'li anchor.
 
 ### R-CNN offsetlari
-- Bashorat: `bx = dx·w_p + x_p`, `by = dy·h_p + y_p`, `bw = w_p·e^(dw)`, `bh = h_p·e^(dh)`
-- O'qitish targeti: `dx = (bx − x_p)/w_p`, `dy = (by − y_p)/h_p`, `dw = log(bw/w_p)`, `dh = log(bh/h_p)`
+- Bashorat: $b_x = d_x w_p + x_p$, $b_y = d_y h_p + y_p$, $b_w = w_p e^{d_w}$, $b_h = h_p e^{d_h}$
+- O'qitish targeti: $d_x = \frac{b_x - x_p}{w_p}$, $d_y = \frac{b_y - y_p}{h_p}$, $d_w = \log(b_w / w_p)$, $d_h = \log(b_h / h_p)$
 
 > Slaydda bh va bw formulalarida w va h almashib qolgan; yuqoridagi variant to'g'ri.
 
@@ -724,24 +734,26 @@ Oddiy ("vanilla") neyron tarmoq kirishni bir martada, belgilangan o'lchamda olad
 | Many-to-many | ketma-ketlik → ketma-ketlik | tarjima (uzunliklar har xil), har bir so'zga teg qo'yish (NER, POS) |
 
 ### Formulalar (vanilla RNN)
-```
-h_t = f_W(h_{t−1}, x_t)                    yangi holat = f(eski holat, joriy kirish)
-h_t = tanh(W_hh · h_{t−1} + W_xh · x_t + b_h)
-y_t = W_hy · h_t + b_y
+```math
+\begin{aligned}
+h_t &= f_W(h_{t-1}, x_t) && \text{yangi holat = f(eski holat, joriy kirish)} \\
+h_t &= \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h) \\
+y_t &= W_{hy} h_t + b_y
+\end{aligned}
 ```
 - **Bir xil funksiya va bir xil W har bir vaqt qadamida qayta ishlatiladi** (weight sharing). Shuning uchun model hajmi ketma-ketlik uzunligiga bog'liq emas.
-- Slaydda `tanh(W_h h_{t−1}, W_x x_t)` deb vergul bilan yozilgan — ma'nosi yig'indi: `tanh(W_h h_{t−1} + W_x x_t)`.
+- Slaydda $\tanh(W_h h_{t-1}, W_x x_t)$ deb vergul bilan yozilgan — ma'nosi yig'indi: $\tanh(W_h h_{t-1} + W_x x_t)$.
 - h₀ odatda nol vektor.
 
 **Hisoblash grafi (unrolled):** RNN vaqt bo'yicha "yoyiladi": h₀ → h₁ → h₂ → … → h_T, har bir qadamda bitta W.
-- Many-to-many: har qadamda yᵢ va loss Lᵢ; umumiy **L = Σ Lᵢ**.
+- Many-to-many: har qadamda yᵢ va loss Lᵢ; umumiy $L = \sum_i L_i$.
 - Many-to-one: faqat oxirgi h_T dan bitta y.
 - One-to-many: bitta x faqat birinchi qadamga beriladi; keyingi qadamlarga kirish sifatida **0** yoki **oldingi chiqish y_{t−1}** beriladi (generatsiyada aynan shunday).
 
 **O'qitish — Backpropagation Through Time (BPTT):** yoyilgan graf bo'yicha oddiy backprop; W barcha qadamlarda umumiy bo'lgani uchun uning gradienti har bir qadamdagi gradientlar yig'indisi.
 
 ### Yo'qolib boruvchi va portlovchi gradient
-Soddalashtirish: faqat W_h ni qaraymiz. Birinchi kirish x₁ oxirgi qadamga yetguncha **W_h ga qadamlar soni marta ko'paytiriladi**: `x₁ · W_h^(qadamlar)`.
+Soddalashtirish: faqat W_h ni qaraymiz. Birinchi kirish x₁ oxirgi qadamga yetguncha **W_h ga qadamlar soni marta ko'paytiriladi**: $x_1 \cdot W_h^{\text{qadamlar}}$.
 - **Portlash (exploding):** W_h = 2, 3 qadam → x₁·2³ = 8x₁; **50 qadam → 2⁵⁰ ≈ 1.1·10¹⁵**. Gradient juda katta → gradient descent juda katta qadam tashlaydi, minimum atrofida "sakraydi".
 - **Yo'qolish (vanishing):** W_h < 1 qilib cheklasak, masalan 0.5 → **0.5⁵⁰ ≈ 8.9·10⁻¹⁶**. Gradient ≈ 0 → qadamlar juda kichik, uzoqdagi so'zlardan o'rganib bo'lmaydi.
 - Amaliy yechimlar: gradient clipping (portlashga qarshi), LSTM/GRU (yo'qolishga qarshi), to'g'ri initsializatsiya.
@@ -753,13 +765,15 @@ Soddalashtirish: faqat W_h ni qaraymiz. Birinchi kirish x₁ oxirgi qadamga yetg
 ### LSTM (Long Short-Term Memory)
 Vanishing gradient muammosini yumshatish uchun yaratilgan RNN turi; minglab qadam davom etadigan "qisqa muddatli xotira". Tarkibi: **hujayra holati (cell state) C_t** va uchta **darvoza (gate)** — qiymati 0..1 bo'lgan sigmoid "kranlar".
 
-```
-f_t = σ(W_f·[h_{t−1}, x_t] + b_f)          forget gate — eski xotiradan nimani o'chirish
-i_t = σ(W_i·[h_{t−1}, x_t] + b_i)          input gate — yangi ma'lumotdan nimani yozish
-C̃_t = tanh(W_C·[h_{t−1}, x_t] + b_C)       yangi nomzod qiymat
-C_t = f_t ⊙ C_{t−1} + i_t ⊙ C̃_t            xotirani yangilash
-o_t = σ(W_o·[h_{t−1}, x_t] + b_o)          output gate — xotiradan nimani chiqarish
-h_t = o_t ⊙ tanh(C_t)
+```math
+\begin{aligned}
+f_t &= \sigma(W_f [h_{t-1}, x_t] + b_f) && \text{forget gate: eski xotiradan nimani o'chirish} \\
+i_t &= \sigma(W_i [h_{t-1}, x_t] + b_i) && \text{input gate: yangi ma'lumotdan nimani yozish} \\
+\tilde{C}_t &= \tanh(W_C [h_{t-1}, x_t] + b_C) && \text{yangi nomzod qiymat} \\
+C_t &= f_t \odot C_{t-1} + i_t \odot \tilde{C}_t && \text{xotirani yangilash} \\
+o_t &= \sigma(W_o [h_{t-1}, x_t] + b_o) && \text{output gate: xotiradan nimani chiqarish} \\
+h_t &= o_t \odot \tanh(C_t)
+\end{aligned}
 ```
 - Forget gate: 1 ≈ saqlash, 0 ≈ o'chirish. Input gate xuddi shu tizim bilan nima yozilishini tanlaydi. Output gate joriy holatdan qaysi qismi chiqishga berilishini boshqaradi.
 - **Nega yordam beradi:** C_t asosan **qo'shish** orqali yangilanadi (ko'paytirish zanjiri emas), f_t ≈ 1 bo'lsa gradient ko'p qadam orqali deyarli o'zgarmay o'tadi.
@@ -767,15 +781,17 @@ h_t = o_t ⊙ tanh(C_t)
 
 ### GRU (Gated Recurrent Unit, 2014)
 LSTM'ning soddalashtirilgan varianti: alohida cell state va output gate yo'q, ikkita darvoza bor → **parametrlari LSTM'dan kam**, sifati ko'p vazifalarda (musiqa, nutq, NLP) LSTM'ga yaqin.
-```
-z_t = σ(W_z·[h_{t−1}, x_t])                update gate
-r_t = σ(W_r·[h_{t−1}, x_t])                reset gate
-h̃_t = tanh(W·[r_t ⊙ h_{t−1}, x_t])
-h_t = (1 − z_t) ⊙ h_{t−1} + z_t ⊙ h̃_t
+```math
+\begin{aligned}
+z_t &= \sigma(W_z [h_{t-1}, x_t]) && \text{update gate} \\
+r_t &= \sigma(W_r [h_{t-1}, x_t]) && \text{reset gate} \\
+\tilde{h}_t &= \tanh(W [r_t \odot h_{t-1}, x_t]) \\
+h_t &= (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t
+\end{aligned}
 ```
 (Ba'zi manbalarda, masalan PyTorch'da, z va 1 − z o'rni almashgan — mohiyati bir xil.)
 
-**Parametrlar soni** (kirish o'lchami x, yashirin h, har blokka bitta bias): RNN `h(h + x) + h`; GRU — 3 baravar; LSTM — 4 baravar. Misol, x = 10, h = 20: RNN **620**, GRU **1860**, LSTM **2480**.
+**Parametrlar soni** (kirish o'lchami x, yashirin h, har blokka bitta bias): RNN $h(h + x) + h$; GRU — 3 baravar; LSTM — 4 baravar. Misol, x = 10, h = 20: RNN **620**, GRU **1860**, LSTM **2480**.
 
 | | RNN | LSTM | GRU |
 |---|---|---|---|
@@ -979,8 +995,12 @@ BPE shu yerda har safar `##u + ##g` (11 ta) ni tanlagan bo'lardi. 4-iteratsiyada
 
 #### Unigram Language Model (Kudo, 2018)
 - Teskari yo'nalish: **katta** lug'atdan boshlab keraksiz tokenlarni **olib tashlaydi**.
-- Har bir token ehtimoli p(t) = chastota / umumiy chastota; segmentatsiya ehtimoli P(x) = Π p(xᵢ). Eng yaxshi segmentatsiya **Viterbi** bilan topiladi (eng kichik Σ −log p).
-- Korpus yo'qotishi: **L = Σ chastota(so'z) · (−log P(eng yaxshi segmentatsiya))**.
+- Har bir token ehtimoli p(t) = chastota / umumiy chastota; segmentatsiya ehtimoli $P(x) = \prod_i p(x_i)$. Eng yaxshi segmentatsiya **Viterbi** bilan topiladi (eng kichik Σ −log p).
+- Korpus yo'qotishi:
+
+```math
+L = \sum_{\text{so'z}} \text{chastota}(\text{so'z}) \cdot \left(-\log P(\text{eng yaxshi segmentatsiya})\right)
+```
 - Har token uchun ball = uni olib tashlaganda L qancha oshadi. Eng kichik balli tokenlar o'chiriladi; **yakka belgilar hech qachon o'chirilmaydi**, shuning uchun har qanday so'zni bo'lish mumkin.
 
 Notebookdagi jarayon (boshlang'ich lug'at 16 token: 9 belgi + kamida 4 marta uchragan, butun so'z bo'lmagan substringlar):
@@ -1064,7 +1084,9 @@ spm.SentencePieceTrainer.train(input='uz_corpus.txt', model_prefix='uz_sp',
 - **Key (K)** — "menda nima bor?"
 - **Value (V)** — "tanlansam nimani uzataman?"
 
-**Attention(Q, K, V) = softmax(Q·Kᵀ / √d_k) · V**
+```math
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+```
 
 - Q·Kᵀ — har juft token qanchalik mos kelishi (o'xshashlik balli).
 - **√d_k ga bo'lish:** katta o'lchamli vektorlarning skalyar ko'paytmasi katta bo'ladi, softmax deyarli one-hot bo'lib qoladi va gradientlar yo'qoladi. GPT-2 da d_k = 64, √64 = 8.
@@ -1086,7 +1108,11 @@ Bir nechta attention "boshi" parallel ishlaydi, har biri o'z Q/K/V proyeksiyalar
 | Feed-forward | Encoder–decoder (cross) attention |
 | Add & Norm (residual + LayerNorm) har qatlamdan keyin | Feed-forward, Add & Norm |
 
-- **Positional encoding:** attention tokenlarni to'plam sifatida ko'radi, tartibni bilmaydi. Shuning uchun embeddingga pozitsiya vektori qo'shiladi — sinusoidal (`PE(pos, 2i) = sin(pos / 10000^(2i/d))`, `PE(pos, 2i+1) = cos(…)`) yoki o'rganiladigan. Slayd misoli: "NLP" embeddingi [0.5, 0.3, −0.8] + pozitsiya [0.1, −0.2, 0.05] = **[0.6, 0.1, −0.75]**.
+- **Positional encoding:** attention tokenlarni to'plam sifatida ko'radi, tartibni bilmaydi. Shuning uchun embeddingga pozitsiya vektori qo'shiladi — sinusoidal yoki o'rganiladigan. Slayd misoli: "NLP" embeddingi [0.5, 0.3, −0.8] + pozitsiya [0.1, −0.2, 0.05] = **[0.6, 0.1, −0.75]**.
+
+  ```math
+  PE_{(pos,\,2i)} = \sin\left(\frac{pos}{10000^{2i/d}}\right) \qquad PE_{(pos,\,2i+1)} = \cos\left(\frac{pos}{10000^{2i/d}}\right)
+  ```
 - **Add & Norm:** qatlam kirishi uning chiqishiga qo'shiladi (residual) va normallanadi — o'qitishni barqarorlashtiradi va tezlashtiradi.
 - **Feed-forward:** har bir token embeddingiga alohida qo'llanadigan to'liq bog'langan tarmoq; nochiziqlilik qo'shadi.
 - **Masked attention:** token kelajakdagi tokenlarni ko'ra olmaydi — autoregressiv generatsiya (GPT, matn va kod generatsiyasi) uchun.
@@ -1132,8 +1158,8 @@ Manba: S. Raschka, *Build a Large Language Model (From Scratch)* asosidagi kurs 
 
 **Transformer bloki (pre-LayerNorm):** `x → LayerNorm → masked multi-head attention → dropout → + shortcut → LayerNorm → feed-forward (GELU) → dropout → + shortcut`. Attention tokenlar o'rtasida ma'lumot almashadi, feed-forward har tokenni alohida qayta ishlaydi. Shortcut (residual) gradientni 12 blok orqali to'g'ridan-to'g'ri o'tkazadi (vanishing gradientga qarshi). Kirish va chiqish shakli bir xil `[B, T, 768]`.
 
-- **LayerNorm:** `LN(x) = γ·(x − μ)/√(σ² + ε) + β`, μ va σ² — **bitta tokenning 768 xususiyati bo'yicha** (BatchNorm'dan farqi: batch bo'yicha emas). γ, β o'rganiladi (normallashtirishni "bekor qilish" mumkin), ε = 10⁻⁵ nolga bo'lishdan saqlaydi.
-- **GELU:** `0.5·x·(1 + tanh(√(2/π)·(x + 0.044715·x³)))` — silliq, kichik manfiy x da biroz manfiy, shuning uchun neyronlar butunlay "o'lmaydi" (ReLU'dan farqi).
+- **LayerNorm:** $\text{LN}(x) = \gamma \frac{x - \mu}{\sqrt{\sigma^2 + \varepsilon}} + \beta$, μ va σ² — **bitta tokenning 768 xususiyati bo'yicha** (BatchNorm'dan farqi: batch bo'yicha emas). γ, β o'rganiladi (normallashtirishni "bekor qilish" mumkin), ε = 10⁻⁵ nolga bo'lishdan saqlaydi.
+- **GELU:** $0.5x\left(1 + \tanh\left(\sqrt{2/\pi}\left(x + 0.044715x^3\right)\right)\right)$ — silliq, kichik manfiy x da biroz manfiy, shuning uchun neyronlar butunlay "o'lmaydi" (ReLU'dan farqi).
 - **Feed-forward:** 768 → **3 072** (×4) → GELU → 768; har blokda ≈ 4.7 M parametr.
 - **Multi-head attention:** `Q, K, V = x·W_q, x·W_k, x·W_v` → 12 boshga bo'lish `[B, 12, T, 64]` → `scores = Q·Kᵀ / √64` `[B, 12, T, T]` → mask → softmax → dropout → `weights·V` → boshlarni birlashtirish → `out_proj`.
 - **Causal mask:** `mask = torch.triu(torch.ones(T, T), diagonal=1)`; diagonaldan yuqoridagi (kelajak) ballar `−∞` bilan to'ldiriladi → softmax'dan keyin aynan 0, qator yig'indisi baribir 1. Sabab: generatsiyada kelajak hali yo'q; o'qitish ham shunday bo'lishi kerak, aks holda model javobni ko'chirib oladi.
@@ -1205,45 +1231,39 @@ f1  = f1_score(y_true, y_pred, average="macro")
 
 ## 18. Formulalar varag'i
 
-```
-CHIZIQLI REGRESSIYA
-  h(x) = θᵀx = Xθ                         J = 1/(2m) Σ(h − y)²
-  θj := θj − α(1/m)Σ(h − y)xj             θ := θ − (α/m)Xᵀ(Xθ − y)
-  Normal equation: θ = (XᵀX)⁻¹Xᵀy
-  Ridge: J + λ/(2m) Σⱼ≥₁ θj²   (θ0 regulyarizatsiya qilinmaydi)
-
-LOGISTIK REGRESSIYA
-  g(z) = 1/(1 + e⁻ᶻ),  h = g(Xθ) = P(y=1|x)
-  J = −(1/m)Σ[y log h + (1 − y) log(1 − h)]    (θ=0 da J = 0.693)
-
-METRIKALAR
-  MSE = (1/m)Σ(ŷ − y)²   RMSE = √MSE   MAE = (1/m)Σ|ŷ − y|
-  R² = 1 − Σ(y − ŷ)²/Σ(y − ȳ)²
-  Acc = (TP + TN)/N   P = TP/(TP + FP)   R = TP/(TP + FN)   F1 = 2PR/(P + R)
-
-BAYES:  P(A|B) = P(B|A)P(A)/P(B)
-KNN:    Minkowski (Σ|xi − yi|ᵖ)^(1/p);  p=1 Manxetten, p=2 Evklid
-DT:     E = −Σ pᵢ log₂ pᵢ    IG = E(S) − Σ|Sv|/|S|·E(Sv)
-SVM:    w·x + b = 0;   yᵢ(w·xᵢ + b) ≥ 1;   margin = 2/‖w‖;   min ½‖w‖²
-        soft: ½‖w‖² + C Σ max(0, 1 − yᵢ(wᵀxᵢ + b))
-        poly: (γxᵀz + r)ᵈ     RBF: exp(−γ‖x − z‖²)
-SCALING: MinMax (x − min)/(max − min);  Z (x − μ)/σ;  Robust (x − Q2)/(Q3 − Q1)
-IQR:    [Q1 − 1.5·IQR, Q3 + 1.5·IQR]    Z-score: |z| > 3
-K-MEANS: SSE = Σ‖x − μ_c‖²;  K-Means++: P(x) ∝ D(x)²
-PCA:    Cov = 1/(n − 1) Σ(xi − x̄)(yi − ȳ);  det(S − λI) = 0;  PC = X_c·u
-NN:     BCE (tasnif), MSE (regressiya);  W := W − α ∂J/∂W
-CNN:    out = (W − F + 2P)/S + 1;   params = F²·C·K + K;   pool: (W − F)/S + 1, 0 param
-YOLO:   bx = σ(tx) + cx;  bw = pw·e^(tw);   chiqish = S×S×A×(5 + C)
-IoU = kesishma/birlashma;  NMS: eng katta Pc ni olib, IoU ≥ 0.5 bo'lganlarini tashlash
-TF-IDF: tf(t,d)·log(N/df(t));  sklearn: idf = ln((1+N)/(1+df)) + 1, keyin L2 norma
-BPE:    eng ko'p qo'shni juftlikni birlashtir;  WordPiece: score = c(ab)/(c(a)·c(b))
-UNIGRAM: P(x) = Π p(xᵢ), Viterbi;  L = Σ freq·(−log P(x*));  sampling ∝ P(x)^α
-RNN:    h_t = tanh(W_hh·h_{t−1} + W_xh·x_t + b);  y_t = W_hy·h_t;  gradient ∝ W_h^T (2⁵⁰ portlaydi, 0.5⁵⁰ yo'qoladi)
-LSTM:   C_t = f⊙C_{t−1} + i⊙C̃;  h_t = o⊙tanh(C_t);  parametrlar 4×RNN, GRU 3×RNN
-ATTN:   softmax(QKᵀ/√d_k)·V;  causal mask: diagonaldan yuqori → −∞
-GPT-2:  50 257 × 768 emb, 1 024 kontekst, 12 blok × 12 bosh (64), FF 768→3 072→768;  124M (tying bilan)
-LOSS:   tasodifiy = ln V (ln 50 257 ≈ 10.82);  perplexity = e^loss
-```
+| Mavzu | Formulalar |
+|---|---|
+| **Chiziqli regressiya** | $h(x) = \theta^T x = X\theta$, $J = \frac{1}{2m}\sum (h - y)^2$ |
+|  | $\theta_j := \theta_j - \frac{\alpha}{m}\sum (h - y)x_j$, vektorli: $\theta := \theta - \frac{\alpha}{m} X^T (X\theta - y)$ |
+|  | Normal tenglama: $\theta = (X^T X)^{-1} X^T y$ |
+|  | Ridge: $J + \frac{\lambda}{2m}\sum_{j \ge 1} \theta_j^2$ ($\theta_0$ regulyarizatsiya qilinmaydi) |
+| **Logistik regressiya** | $g(z) = \frac{1}{1 + e^{-z}}$, $h = g(X\theta) = P(y = 1 \mid x)$ |
+|  | $J = -\frac{1}{m}\sum \left[y \log h + (1 - y)\log(1 - h)\right]$ ($\theta = 0$ da $J = 0.693$) |
+| **Metrikalar** | $\text{MSE} = \frac{1}{m}\sum (\hat{y} - y)^2$, $\text{RMSE} = \sqrt{\text{MSE}}$, $\text{MAE} = \frac{1}{m}\sum \lvert \hat{y} - y \rvert$ |
+|  | $R^2 = 1 - \frac{\sum (y - \hat{y})^2}{\sum (y - \bar{y})^2}$ |
+|  | $\text{Acc} = \frac{TP + TN}{N}$, $P = \frac{TP}{TP + FP}$, $R = \frac{TP}{TP + FN}$, $F_1 = \frac{2PR}{P + R}$ |
+| **Bayes** | $P(A \mid B) = \frac{P(B \mid A) P(A)}{P(B)}$ |
+| **KNN** | Minkowski $\left(\sum \lvert x_i - y_i \rvert^p\right)^{1/p}$; $p = 1$ Manxetten, $p = 2$ Evklid |
+| **Decision Tree** | $E = -\sum p_i \log_2 p_i$, $IG = E(S) - \sum_v \frac{\lvert S_v \rvert}{\lvert S \rvert} E(S_v)$ |
+| **SVM** | $w \cdot x + b = 0$, $y_i(w \cdot x_i + b) \ge 1$, margin $= \frac{2}{\lVert w \rVert}$, $\min \frac{1}{2}\lVert w \rVert^2$ |
+|  | soft: $\frac{1}{2}\lVert w \rVert^2 + C\sum \max\left(0, 1 - y_i(w^T x_i + b)\right)$ |
+|  | poly: $(\gamma x^T z + r)^d$, RBF: $\exp\left(-\gamma \lVert x - z \rVert^2\right)$ |
+| **Scaling** | MinMax $\frac{x - \min}{\max - \min}$, Z $\frac{x - \mu}{\sigma}$, Robust $\frac{x - Q_2}{Q_3 - Q_1}$ |
+| **Outlier** | IQR: $[Q_1 - 1.5 \cdot IQR, Q_3 + 1.5 \cdot IQR]$, Z-score: $\lvert z \rvert \gt 3$ |
+| **K-Means** | $SSE = \sum \lVert x - \mu_c \rVert^2$, K-Means++: $P(x) \propto D(x)^2$ |
+| **PCA** | $\text{Cov} = \frac{1}{n - 1}\sum (x_i - \bar{x})(y_i - \bar{y})$, $\det(S - \lambda I) = 0$, $PC = X_c u$ |
+| **Neyron tarmoq** | BCE (tasnif), MSE (regressiya), $W := W - \alpha \frac{\partial J}{\partial W}$ |
+| **CNN** | $W_2 = \frac{W_1 - F + 2P}{S} + 1$, params $= F^2 C K + K$, pool: $\frac{W_1 - F}{S} + 1$ (0 parametr) |
+| **YOLO** | $b_x = \sigma(t_x) + c_x$, $b_w = p_w e^{t_w}$, chiqish $= S \times S \times A \times (5 + C)$ |
+|  | $\text{IoU} = \frac{\text{kesishma}}{\text{birlashma}}$; NMS: eng katta $P_c$ ni olib, $\text{IoU} \ge 0.5$ bo'lganlarini tashlash |
+| **TF-IDF** | $\text{tf}(t,d) \cdot \log\frac{N}{\text{df}(t)}$; sklearn: $\text{idf} = \ln\frac{1 + N}{1 + \text{df}} + 1$, keyin L2 norma |
+| **BPE / WordPiece** | BPE: eng ko'p qo'shni juftlikni birlashtir; WordPiece: $\text{score} = \frac{c(ab)}{c(a)\, c(b)}$ |
+| **Unigram** | $P(x) = \prod p(x_i)$, Viterbi; $L = \sum \text{freq} \cdot \left(-\log P(x^{\ast})\right)$; sampling $\propto P(x)^\alpha$ |
+| **RNN** | $h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b)$, $y_t = W_{hy} h_t$; gradient $\propto W_h^T$ ($2^{50}$ portlaydi, $0.5^{50}$ yo'qoladi) |
+| **LSTM / GRU** | $C_t = f \odot C_{t-1} + i \odot \tilde{C}$, $h_t = o \odot \tanh(C_t)$; parametrlar: LSTM $4\times$ RNN, GRU $3\times$ RNN |
+| **Attention** | $\text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$; causal mask: diagonaldan yuqori $\to -\infty$ |
+| **GPT-2** | 50 257 × 768 embedding, 1 024 kontekst, 12 blok × 12 bosh (64), FF 768 → 3 072 → 768; 124M (tying bilan) |
+| **Loss** | tasodifiy $= \ln V$ ($\ln 50257 \approx 10.82$); perplexity $= e^{\text{loss}}$ |
 
 ---
 

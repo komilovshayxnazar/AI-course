@@ -101,42 +101,43 @@ The idea has existed since the 1980s. Three factors came together: **data** (dig
 
 ### Notation
 - `m` — number of training examples, `x` — input (feature), `y` — output (target), `(x⁽ⁱ⁾, y⁽ⁱ⁾)` — the i-th example.
-- Running example in the course: **Celsius → Fahrenheit**, `F = 32 + 1.8·t` (i.e. θ₀ = 32, θ₁ = 1.8).
+- Running example in the course: **Celsius → Fahrenheit**, $F = 32 + 1.8t$ (i.e. θ₀ = 32, θ₁ = 1.8).
 
 ### Univariate linear regression
-- **Hypothesis:** `hθ(x) = θ₀ + θ₁x`  (or `y = b + wx`)
+- **Hypothesis:** $h_\theta(x) = \theta_0 + \theta_1 x$  (or $y = b + wx$)
 - **Cost function — squared error:**
 
-  `J(θ₀, θ₁) = 1/(2m) · Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)²`
+  $J(\theta_0, \theta_1) = \frac{1}{2m}\sum_{i=1}^{m} \left(h_\theta(x^{(i)}) - y^{(i)}\right)^2$
 
-- **Goal:** `min J(θ₀, θ₁)`.
+- **Goal:** $\min J(\theta_0, \theta_1)$.
 
-**Slide example** (`hθ(x) = θ₁x`, data (1,1), (2,2), (3,3)):
-- `J(1) = 0`
-- `J(0.5) = 1/6 · (0.25 + 1 + 2.25) = 3.5/6 ≈ 0.58`
-- `J(0) = 1/6 · (1 + 4 + 9) = 14/6 ≈ 2.33`
+**Slide example** ($h_\theta(x) = \theta_1 x$, data (1,1), (2,2), (3,3)):
+- $J(1) = 0$
+- $J(0.5) = \frac{1}{6}(0.25 + 1 + 2.25) = \frac{3.5}{6} \approx 0.58$
+- $J(0) = \frac{1}{6}(1 + 4 + 9) = \frac{14}{6} \approx 2.33$
 
 ### Gradient descent
+```math
+\text{repeat until convergence:}\quad \theta_j := \theta_j - \alpha \frac{\partial J}{\partial \theta_j} \qquad (\text{update } j = 0 \text{ and } j = 1 \text{ SIMULTANEOUSLY})
 ```
-repeat (until convergence) {
-    θj := θj − α · ∂J/∂θj        (update j = 0 and j = 1 SIMULTANEOUSLY)
-}
-∂J/∂θ0 = (1/m) Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)
-∂J/∂θ1 = (1/m) Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾) · x⁽ⁱ⁾
+
+```math
+\frac{\partial J}{\partial \theta_0} = \frac{1}{m}\sum_{i=1}^{m}\left(h_\theta(x^{(i)}) - y^{(i)}\right) \qquad
+\frac{\partial J}{\partial \theta_1} = \frac{1}{m}\sum_{i=1}^{m}\left(h_\theta(x^{(i)}) - y^{(i)}\right) x^{(i)}
 ```
 - **α (learning rate):** too small — slow; too large — overshoots the minimum, fails to converge or even diverges.
 - If the derivative is positive (positive slope) θ decreases; if negative, θ increases. At the minimum the derivative = 0 and θ stops changing.
 - Even with a fixed α it converges, because the gradient shrinks and the steps **shrink automatically**.
 
 ### Multivariate regression and vector form
-- `h(x) = θ₀x₀ + θ₁x₁ + … + θₙxₙ`, where **x₀ = 1** (a column of ones is added for the bias: `np.hstack((ones, X))`).
-- Matrix form: `h = Xθ`
-- Vectorized gradient descent: `θ := θ − α · (1/m) · Xᵀ(Xθ − y)`
+- $h(x) = \theta_0 x_0 + \theta_1 x_1 + \dots + \theta_n x_n$, where **x₀ = 1** (a column of ones is added for the bias: `np.hstack((ones, X))`).
+- Matrix form: $h = X\theta$
+- Vectorized gradient descent: $\theta := \theta - \alpha \frac{1}{m} X^T (X\theta - y)$
 
-Slide example: `X` (5 × 4, with the ones column), `y = [50, 59, 68, 77, 86]ᵀ`, θ = 0 → initial `J = 2393`. With α = 0.001, after iteration 1 `θ ≈ [1.45, 1.527, 0.369, 0.06]`, `J ≈ 62.6`.
+Slide example: `X` (5 × 4, with the ones column), $y = [50, 59, 68, 77, 86]^T$, θ = 0 → initial $J = 2393$. With α = 0.001, after iteration 1 $\theta \approx [1.45, 1.527, 0.369, 0.06]$, $J \approx 62.6$.
 
 ### Normal equation (closed-form solution)
-`θ = (XᵀX)⁻¹ Xᵀy`
+$\theta = (X^T X)^{-1} X^T y$
 
 | Gradient Descent | Normal Equation |
 |---|---|
@@ -148,7 +149,7 @@ Slide example: `X` (5 × 4, with the ones column), `y = [50, 59, 68, 77, 86]ᵀ`
 `x_norm = (x − mean) / std`. **Mean and std are taken from the training set only**, and the test set is normalized with those same values. Normalization speeds up gradient descent a lot when features have large values (in the notebook α = 0.01 with 1000 iterations is enough).
 
 ### Polynomial regression
-- New features are built: `x → [1, x, x², x³, …]`, then ordinary linear regression is trained.
+- New features are built: $x \to [1, x, x^2, x^3, \dots]$, then ordinary linear regression is trained.
 - **Important:** the model stays **linear in the parameters**; "polynomial" refers only to the shape of the features.
 - `sklearn`: `make_pipeline(PolynomialFeatures(degree=2), LinearRegression())`.
 - **degree** is the main hyperparameter: low degree → underfitting, too high → overfitting (train R² rises and the gap to test R² widens).
@@ -160,38 +161,39 @@ Slide example: `X` (5 × 4, with the ones column), `y = [50, 59, 68, 77, 86]ᵀ`
 **Notebook:** `logistic_regression.ipynb`
 
 ### Why linear regression does not work for classification
-`hθ(x) = Xθ` can give values above 1 or below 0, and outliers shift the 0.5 threshold. We need `0 ≤ hθ(x) ≤ 1`.
+$h_\theta(x) = X\theta$ can give values above 1 or below 0, and outliers shift the 0.5 threshold. We need $0 \le h_\theta(x) \le 1$.
 
 ### Model
-- **Sigmoid (logistic) function:** `g(z) = 1 / (1 + e⁻ᶻ)`, `hθ(x) = g(Xθ)`
-- `g(0) = 0.5`; if z ≥ 0 then g(z) ≥ 0.5 → predict y = 1.
-- **Interpretation:** `hθ(x) = P(y = 1 | x; θ)`. For example, `hθ(x) = 0.7` → a 70% chance the tumour is malignant. `P(y=0|x) = 1 − P(y=1|x)`.
+- **Sigmoid (logistic) function:** $g(z) = \frac{1}{1 + e^{-z}}$, $h_\theta(x) = g(X\theta)$
+- $g(0) = 0.5$; if z ≥ 0 then g(z) ≥ 0.5 → predict y = 1.
+- **Interpretation:** $h_\theta(x) = P(y = 1 \mid x; \theta)$. For example, $h_\theta(x) = 0.7$ → a 70% chance the tumour is malignant. $P(y=0 \mid x) = 1 - P(y=1 \mid x)$.
 
 ### Decision boundary
-Example: θ = [−3, 1, 1] → `y = 1` if `−3 + x₁ + x₂ ≥ 0`, i.e. `x₁ + x₂ ≥ 3`. Boundary: `x₁ + x₂ = 3` (on this line hθ = 0.5). With polynomial features the boundary can be curved (e.g. a circle).
+Example: θ = [−3, 1, 1] → $y = 1$ if $-3 + x_1 + x_2 \ge 0$, i.e. $x_1 + x_2 \ge 3$. Boundary: $x_1 + x_2 = 3$ (on this line hθ = 0.5). With polynomial features the boundary can be curved (e.g. a circle).
 
 ### Cost function (log loss / binary cross-entropy)
+```math
+\text{Cost} = \begin{cases} -\log h_\theta(x) & \text{if } y = 1 \\ -\log\left(1 - h_\theta(x)\right) & \text{if } y = 0 \end{cases}
 ```
-Cost = −log(hθ(x))        if y = 1
-Cost = −log(1 − hθ(x))    if y = 0
 
-J(θ) = −(1/m) Σ [ y⁽ⁱ⁾ log hθ(x⁽ⁱ⁾) + (1 − y⁽ⁱ⁾) log(1 − hθ(x⁽ⁱ⁾)) ]
+```math
+J(\theta) = -\frac{1}{m}\sum_{i=1}^{m}\left[y^{(i)}\log h_\theta(x^{(i)}) + \left(1 - y^{(i)}\right)\log\left(1 - h_\theta(x^{(i)})\right)\right]
 ```
 Intuition: if y = 1 and the model says hθ → 0, the cost → ∞.
 
-The gradient descent rule **looks the same** as in linear regression: `θj := θj − (α/m) Σ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾) xj⁽ⁱ⁾`. The difference is that here hθ is the sigmoid.
+The gradient descent rule **looks the same** as in linear regression: $\theta_j := \theta_j - \frac{\alpha}{m}\sum_{i=1}^{m} \left(h_\theta(x^{(i)}) - y^{(i)}\right) x_j^{(i)}$. The difference is that here hθ is the sigmoid.
 
-**Slide example:** θ = 0 → all hθ = 0.5 → `J = −log(0.5) = 0.693`. In the next iterations J = 0.638, 0.595, …
+**Slide example:** θ = 0 → all hθ = 0.5 → $J = -\log(0.5) = 0.693$. In the next iterations J = 0.638, 0.595, …
 
 ### Multi-class classification — One-vs-All (One-vs-Rest)
-For each class `i` a separate logistic classifier `hθ⁽ⁱ⁾(x) = P(y = i | x)` is trained ("class i" vs "the rest"). For a new `x`, pick the class with `max hθ⁽ⁱ⁾(x)`. K classes → K classifiers.
+For each class `i` a separate logistic classifier $h_\theta^{(i)}(x) = P(y = i \mid x)$ is trained ("class i" vs "the rest"). For a new `x`, pick the class with $\max_i h_\theta^{(i)}(x)$. K classes → K classifiers.
 
 ### Overfitting and regularization
 - **Underfit = high bias** (model too simple), **overfit = high variance** (J ≈ 0 on train, poor on new data).
 - Remedies: (1) reduce the number of features (manually or with a model-selection algorithm); (2) **regularization** — keep all features but shrink the θj values.
-- **L2 (Ridge):** `J(θ) = 1/(2m) [Σ(hθ − y)² + λ Σⱼ₌₁ⁿ θj²]`
-- Gradient: `θ₀` is **not regularized**; for `j ≥ 1`: `θj := θj − α[(1/m)Σ(hθ − y)xj + (λ/m)θj]`
-- Same for logistic regression: add `+ λ/(2m) Σ θj²` to J.
+- **L2 (Ridge):** $J(\theta) = \frac{1}{2m}\left[\sum (h_\theta - y)^2 + \lambda\sum_{j=1}^{n} \theta_j^2\right]$
+- Gradient: $\theta_0$ is **not regularized**; for $j \ge 1$: $\theta_j := \theta_j - \alpha\left[\frac{1}{m}\sum (h_\theta - y)x_j + \frac{\lambda}{m}\theta_j\right]$
+- Same for logistic regression: add $+ \frac{\lambda}{2m}\sum \theta_j^2$ to J.
 - λ too large → underfitting; λ = 0 → no regularization.
 
 ---
@@ -206,12 +208,12 @@ Generalization (overfit/underfit), model selection, hyperparameter tuning, under
 ### Regression metrics
 | Metric | Formula | Note |
 |---|---|---|
-| MSE | `(1/m) Σ (ŷ − y)²` | Sensitive to large errors |
-| RMSE | `√MSE` | Same units as the target |
-| MAE | `(1/m) Σ |ŷ − y|` | Less sensitive to large errors |
-| R² | `1 − Σ(y − ŷ)² / Σ(y − ȳ)²` | Close to 1 — good; 0 — no better than the mean |
+| MSE | $\frac{1}{m}\sum (\hat{y} - y)^2$ | Sensitive to large errors |
+| RMSE | $\sqrt{\text{MSE}}$ | Same units as the target |
+| MAE | $\frac{1}{m}\sum \lvert \hat{y} - y \rvert$ | Less sensitive to large errors |
+| R² | $1 - \frac{\sum (y - \hat{y})^2}{\sum (y - \bar{y})^2}$ | Close to 1 — good; 0 — no better than the mean |
 
-> Note: the slide has `h` in the denominator of R²; the correct form is `Σ(y⁽ⁱ⁾ − ȳ)²` (the notebook has it right).
+> Note: the slide has `h` in the denominator of R²; the correct form is $\sum (y^{(i)} - \bar{y})^2$ (the notebook has it right).
 
 ### Classification metrics — confusion matrix
 |  | Predicted: Positive | Predicted: Negative |
@@ -233,13 +235,13 @@ Generalization (overfit/underfit), model selection, hyperparameter tuning, under
 ## 5. Naive Bayes and KNN (3.2)
 
 ### Bayes' theorem
-`P(A | B) = P(B | A) · P(A) / P(B)`
+$P(A \mid B) = \frac{P(B \mid A) P(A)}{P(B)}$
 
 Coin example: {HH, HT, TH, TT}. P(two heads) = 1/4, P(at least one tail) = 3/4. P(coin 2 heads | coin 1 tails) = 0.5·0.5/0.5 = 0.5.
 
 ### Naive Bayes classifier
 - "Naive" — features are assumed **conditionally independent given the class**:
-  `P(class | x₁,…,xₙ) ∝ P(x₁|class) · … · P(xₙ|class) · P(class)`
+  $P(\text{class} \mid x_1, \dots, x_n) \propto P(x_1 \mid \text{class}) \cdots P(x_n \mid \text{class}) \cdot P(\text{class})$
 - Steps: frequency table → likelihood table → product for each class → normalize → class with the highest probability.
 
 **Shop example** (15 records: Buy = Yes 10, No 5):
@@ -270,9 +272,9 @@ Holiday + Discount = Yes + Free delivery = Yes:
 - A **non-parametric** (learns no parameters) and **lazy** algorithm: it stores the training set in memory and does all computation at prediction time.
 - Algorithm: (1) distance from the new point to all points → (2) sort/rank → (3) the k nearest neighbours → **majority vote** for classification, **average** for regression.
 - **Distances:**
-  - Euclidean: `√Σ(xi − yi)²` — the default for continuous features.
-  - Manhattan: `Σ|xi − yi|` — walking along a grid, integer features.
-  - Minkowski: `(Σ|xi − yi|ᵖ)^(1/p)`; p = 1 → Manhattan, p = 2 → Euclidean.
+  - Euclidean: $\sqrt{\sum (x_i - y_i)^2}$ — the default for continuous features.
+  - Manhattan: $\sum \lvert x_i - y_i \rvert$ — walking along a grid, integer features.
+  - Minkowski: $\left(\sum \lvert x_i - y_i \rvert^p\right)^{1/p}$; p = 1 → Manhattan, p = 2 → Euclidean.
 - **Iris example:** new point (5.2, 3.1), k = 3 → nearest at 0.22, 0.36, 0.608 (all three Setosa) → **Setosa**.
 - **Choosing k:** compute the error for different k and pick the **elbow point** (k = 5 on the slide). Small k → overfitting (sensitive to noise), large k → predictions get "smoothed", k = N always gives the majority class.
 - **Pros:** simple, adapts quickly to new data, few hyperparameters (k and the distance).
@@ -290,9 +292,11 @@ Holiday + Discount = Yes + Free delivery = Yes:
 - Assumptions/properties: prone to overfitting, sensitive to outliers, missing values must be handled beforehand.
 
 ### Entropy and Information Gain
-```
-E(S) = −p₊ log₂ p₊ − p₋ log₂ p₋
-IG(S, a) = E(S) − Σᵥ (|Sᵥ| / |S|) · E(Sᵥ)
+```math
+\begin{aligned}
+E(S) &= -p_{+}\log_2 p_{+} - p_{-}\log_2 p_{-} \\
+IG(S, a) &= E(S) - \sum_{v} \frac{\lvert S_v \rvert}{\lvert S \rvert}\, E(S_v)
+\end{aligned}
 ```
 - E = 0 → a pure node; with two equal classes E = 1 (maximum impurity).
 - The higher the entropy, the lower the purity.
@@ -328,24 +332,24 @@ IG(S, a) = E(S) − Σᵥ (|Sᵥ| / |S|) · E(Sᵥ)
 - Advice: try logistic regression first; if it is not enough, an SVM without a kernel; they give similar results.
 
 ### Math
-- Hyperplane: `w·x + b = 0` (w — normal vector, b — offset).
-- Decision rule: `w·x + b ≥ 0` → positive, otherwise negative.
-- Margin lines: `w·x + b = +1` (L1) and `w·x + b = −1` (L2).
-- Constraint (y ∈ {−1, +1}): `yᵢ(w·xᵢ + b) ≥ 1`.
-- Margin width: `d = 2 / ‖w‖` → maximizing it ⇔ **`min ½‖w‖²`** (hard margin).
-- Dot product: `A·B = |A| cos θ · |B|`; to tell which side a point is on, project x onto w (w must be a unit vector).
+- Hyperplane: $w \cdot x + b = 0$ (w — normal vector, b — offset).
+- Decision rule: $w \cdot x + b \ge 0$ → positive, otherwise negative.
+- Margin lines: $w \cdot x + b = +1$ (L1) and $w \cdot x + b = -1$ (L2).
+- Constraint (y ∈ {−1, +1}): $y_i(w \cdot x_i + b) \ge 1$.
+- Margin width: $d = \frac{2}{\lVert w \rVert}$ → maximizing it ⇔ **$\min \frac{1}{2}\lVert w \rVert^2$** (hard margin).
+- Dot product: $A \cdot B = \lvert A \rvert \cos\theta \cdot \lvert B \rvert$; to tell which side a point is on, project x onto w (w must be a unit vector).
 
 ### Soft margin
-`J(w, b) = ½‖w‖² + C · Σ max(0, 1 − yᵢ(wᵀxᵢ + b))`  (hinge loss; ζᵢ — slack variables)
+$J(w, b) = \frac{1}{2}\lVert w \rVert^2 + C\sum \max\left(0, 1 - y_i(w^T x_i + b)\right)$  (hinge loss; ζᵢ — slack variables)
 - For correctly classified points ζ = 0; for misclassified ones ζ is the distance to their own margin line.
 - **Large C** → violations are punished hard → narrow margin, few errors (risk of overfitting).
 - **Small C** → more violations allowed → wide margin, smoother boundary.
 
 ### Kernel trick
 - Map data that is not linearly separable to a higher dimension (φ), where a hyperplane works.
-- The SVM dual problem needs only dot products, so `K(xi, xj) = φ(xi)ᵀφ(xj)` is used without computing φ explicitly.
-- **Polynomial:** `K = (γ xᵀz + r)ᵈ`. Example: `(xᵀz)² = φ(x)ᵀφ(z)`, where `φ(x) = (x₁², √2·x₁x₂, x₂²)` — from 2D to 3D.
-- **RBF (Gaussian):** `K = exp(−γ‖x − z‖²)` — infinite-dimensional; distance 0 → 1, far away → 0. Small γ → wide "bumps", an almost linear boundary (underfit); large γ → every point is an "island" (overfit, almost every point is a support vector).
+- The SVM dual problem needs only dot products, so $K(x_i, x_j) = \varphi(x_i)^T \varphi(x_j)$ is used without computing φ explicitly.
+- **Polynomial:** $K = (\gamma x^T z + r)^d$. Example: $(x^T z)^2 = \varphi(x)^T \varphi(z)$, where $\varphi(x) = (x_1^2, \sqrt{2}x_1 x_2, x_2^2)$ — from 2D to 3D.
+- **RBF (Gaussian):** $K = \exp\left(-\gamma \lVert x - z \rVert^2\right)$ — infinite-dimensional; distance 0 → 1, far away → 0. Small γ → wide "bumps", an almost linear boundary (underfit); large γ → every point is an "island" (overfit, almost every point is a support vector).
 - **Sigmoid:** similar to a neural network.
 - The kernel is chosen by hyperparameter tuning.
 - Pros: effective in high dimensions, complex problems with kernels, less sensitive to outliers, image classification. Cons: choosing the kernel is hard, slow/poor on large data, tuning C and γ is hard.
@@ -381,8 +385,8 @@ In Titanic: `deck` (77% missing) → dropped; `age` (~20%) → KNN Imputer; `emb
 Exact duplicates: `df.drop_duplicates()`. Near-duplicates (typos, formats): recordlinkage, dedupe.
 
 ### Outliers
-- **IQR:** Q1 = 25th, Q3 = 75th percentile, IQR = Q3 − Q1; bounds `Q1 − 1.5·IQR` and `Q3 + 1.5·IQR`. Makes no assumption about the distribution.
-- **Z-score:** `z = (x − μ)/σ`, `|z| > 3` → outlier. Assumes a normal distribution.
+- **IQR:** Q1 = 25th, Q3 = 75th percentile, IQR = Q3 − Q1; bounds $Q_1 - 1.5 \cdot IQR$ and $Q_3 + 1.5 \cdot IQR$. Makes no assumption about the distribution.
+- **Z-score:** $z = \frac{x - \mu}{\sigma}$, `|z| > 3` → outlier. Assumes a normal distribution.
 - **ML methods:** Isolation Forest (anomalies need few splits to isolate), Local Outlier Factor (density-based), Autoencoder (large reconstruction error).
 - Titanic: `fare` outliers were not removed but **clipped** (1st-class passengers really did pay a lot).
 
@@ -392,9 +396,9 @@ Completeness, Accuracy, Consistency, Timeliness, Uniqueness, Validity. Tools: yd
 ### Scaling
 | Method | Formula | Result | Outlier sensitivity | When |
 |---|---|---|---|---|
-| Min-Max | `(x − min)/(max − min)` | [0, 1] | Very sensitive | NN, KNN, SVM |
-| Standardization (Z-score) | `(x − μ)/σ` | μ = 0, σ = 1 | Sensitive | Linear/logistic regression, PCA |
-| Robust | `(x − median)/(Q3 − Q1)` | Centred on the median | Robust | Many outliers |
+| Min-Max | $\frac{x - \min}{\max - \min}$ | [0, 1] | Very sensitive | NN, KNN, SVM |
+| Standardization (Z-score) | $\frac{x - \mu}{\sigma}$ | μ = 0, σ = 1 | Sensitive | Linear/logistic regression, PCA |
+| Robust | $\frac{x - \text{median}}{Q_3 - Q_1}$ | Centred on the median | Robust | Many outliers |
 
 **GOLDEN RULE: a scaler/encoder/imputer is `fit` on TRAIN only; on test only `transform`.** Otherwise you get **data leakage**: the metrics look great and the model fails in production.
 
@@ -463,11 +467,11 @@ Tools: pandas (< 1 GB), Polars (fast), Dask (1–100 GB), DuckDB (SQL), PySpark 
 - Principal components are **linear combinations** of the original variables and are mutually **uncorrelated** (perpendicular). PC1 is the direction of **maximum variance**, PC2 the next one and perpendicular to PC1, and so on. p variables → p components.
 - Drawback: the components are hard to interpret (no real-world meaning).
 - **Steps:**
-  1. Compute the mean and center: `X_c = X − X̄`
-  2. Covariance matrix: `Cov(x, y) = 1/(n − 1) Σ(xi − x̄)(yi − ȳ)`
-  3. Eigenvalues: `det(S − λI) = 0`
-  4. Eigenvectors: `(S − λI)u = 0` (normalized)
-  5. Projection: `PC1 = X_c · u₁` (the vector for the largest λ)
+  1. Compute the mean and center: $X_c = X - \bar{X}$
+  2. Covariance matrix: $\text{Cov}(x, y) = \frac{1}{n - 1}\sum (x_i - \bar{x})(y_i - \bar{y})$
+  3. Eigenvalues: $\det(S - \lambda I) = 0$
+  4. Eigenvectors: $(S - \lambda I)u = 0$ (normalized)
+  5. Projection: $PC_1 = X_c u_1$ (the vector for the largest λ)
 
 **Slide example:** X = [(4,11), (8,4), (13,5), (7,14)]
 - X̄ = (8, 8.5); S = [[14, −11], [−11, 23]]
@@ -484,44 +488,50 @@ In the notebook: data with 800 features is reduced to 50 with PCA, and SVM and R
 **Notebook:** `Neural_Network.ipynb`
 
 ### Perceptron
-`ŷ = g(w₀ + Σ xᵢwᵢ)` — inputs × weights → sum + bias → nonlinear activation g.
+$\hat{y} = g\left(w_0 + \sum x_i w_i\right)$ — inputs × weights → sum + bias → nonlinear activation g.
 - Multi-output perceptron: a separate z for each output.
-- Network with one hidden layer: `zᵢ = w₀,ᵢ⁽¹⁾ + Σ xⱼwⱼ,ᵢ⁽¹⁾`, `aᵢ = g(zᵢ)`, `ŷ = g(w⁽²⁾ᵀa + b⁽²⁾)`.
+- Network with one hidden layer: $z_i = w_{0,i}^{(1)} + \sum_j x_j w_{j,i}^{(1)}$, $a_i = g(z_i)$, $\hat{y} = g\left(w^{(2)T} a + b^{(2)}\right)$.
 - Many layers (deep) = layers connected in sequence.
 
 ### Loss functions
-- **Binary cross-entropy** — models that output a probability between 0 and 1 (classification): `J = −(1/m)Σ[y log ŷ + (1 − y) log(1 − ŷ)]`
-- **MSE** — regression with continuous outputs: `J = (1/m)Σ(ŷ − y)²`
+- **Binary cross-entropy** — models that output a probability between 0 and 1 (classification): $J = -\frac{1}{m}\sum \left[y \log \hat{y} + (1 - y)\log(1 - \hat{y})\right]$
+- **MSE** — regression with continuous outputs: $J = \frac{1}{m}\sum (\hat{y} - y)^2$
 
 ### Training (gradient descent)
 1. Initialize the weights **randomly**.
-2. Until convergence: compute the gradient `∂J/∂W`; update `W := W − α ∂J/∂W`.
+2. Until convergence: compute the gradient $\frac{\partial J}{\partial W}$; update $W := W - \alpha \frac{\partial J}{\partial W}$.
 3. Return the weights.
 
 ### Forward and backpropagation (2–2–1 network example)
 Forward:
+```math
+\begin{aligned}
+a_1 &= g(x_1 w_{11} + x_2 w_{13} + b_{11}) \\
+a_2 &= g(x_1 w_{12} + x_2 w_{14} + b_{12}) \\
+\hat{y} &= g(a_1 w_{21} + a_2 w_{22} + b_2)
+\end{aligned}
 ```
-a1 = g(x1·w11 + x2·w13 + b11)
-a2 = g(x1·w12 + x2·w14 + b12)     (the slide writes w12 twice — the correct one is w14)
-ŷ  = g(a1·w21 + a2·w22 + b2)
-```
-Backprop (MSE, `Loss = (ŷ − y)²`) — the **chain rule**:
-```
-∂L/∂ŷ   = 2(ŷ − y)
-∂L/∂w21 = ∂L/∂ŷ · ∂ŷ/∂w21
-∂L/∂w11 = ∂L/∂ŷ · ∂ŷ/∂a1 · ∂a1/∂w11
-```
-Then all 9 parameters are updated at once: `w := w − α·∂L/∂w`.
+(The slide writes $w_{12}$ twice — the correct one is $w_{14}$.)
 
-Vector form (from the notebook): `Z1 = XW1 + b1`, `ŷ = Z1W2 + b2`, `dL/dŷ = 2(ŷ − y)/m`, `dW2 = Z1ᵀ · dL/dŷ`.
+Backprop (MSE, $\text{Loss} = (\hat{y} - y)^2$) — the **chain rule**:
+```math
+\begin{aligned}
+\frac{\partial L}{\partial \hat{y}} &= 2(\hat{y} - y) \\
+\frac{\partial L}{\partial w_{21}} &= \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial w_{21}} \\
+\frac{\partial L}{\partial w_{11}} &= \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial a_1} \cdot \frac{\partial a_1}{\partial w_{11}}
+\end{aligned}
+```
+Then all 9 parameters are updated at once: $w := w - \alpha \frac{\partial L}{\partial w}$.
+
+Vector form (from the notebook): $Z_1 = XW_1 + b_1$, $\hat{y} = Z_1 W_2 + b_2$, $\frac{dL}{d\hat{y}} = \frac{2(\hat{y} - y)}{m}$, $dW_2 = Z_1^T \cdot \frac{dL}{d\hat{y}}$.
 
 ### Activation functions
 | Function | Formula | Range | Note |
 |---|---|---|---|
-| Sigmoid | `1/(1 + e⁻ᶻ)` | (0, 1) | Probability output; gradient vanishes for large |z| |
-| Tanh | `(eᶻ − e⁻ᶻ)/(eᶻ + e⁻ᶻ)` | (−1, 1) | Zero-centred |
+| Sigmoid | $\frac{1}{1 + e^{-z}}$ | (0, 1) | Probability output; gradient vanishes for large |z| |
+| Tanh | $\frac{e^{z} - e^{-z}}{e^{z} + e^{-z}}$ | (−1, 1) | Zero-centred |
 | ReLU | `max(0, z)` | [0, ∞) | Fast, default in hidden layers; gradient 0 for negatives ("dead neuron") |
-| Leaky ReLU | `max(αz, z)`, α ≈ 0.01 | (−∞, ∞) | Reduces the dead-neuron problem |
+| Leaky ReLU | $\max(\alpha z, z)$, α ≈ 0.01 | (−∞, ∞) | Reduces the dead-neuron problem |
 
 **Why nonlinearity is needed:** without activations a chain of layers equals a single linear function (the first regression network in the notebook has no activation, so it is really linear regression).
 
@@ -648,7 +658,7 @@ Parameters (no bias):
 - **Segmentation** — at the pixel level.
 
 ### Target vector for localization
-`y = [Pc, bx, by, bh, bw, c1, c2, c3]`
+$y = [P_c, b_x, b_y, b_h, b_w, c_1, c_2, c_3]$
 - Pc — is there an object (1/0); (bx, by) — center, bh, bw — height/width (relative to the image size, (0,0) — top left, (1,1) — bottom right); c1..c3 — classes (pedestrian, car, motorcycle).
 - Loss: if Pc = 1, squared error over all components; **if Pc = 0, only (ŷ₁ − y₁)²** (the rest are "don't care"). In practice: logistic loss for Pc, MSE for boxes, softmax for classes.
 - **Landmark detection:** coordinates of key points (e.g. 68 points on a face, pose points on a body).
@@ -657,7 +667,7 @@ Parameters (no bias):
 Slide windows of different sizes over the image and feed each to a ConvNet. The biggest drawback is **computational cost**. The convolutional implementation is faster, but the boxes are not very precise.
 
 ### IoU (Intersection over Union)
-`IoU = area of intersection / area of union`. Usually "correct" if **IoU ≥ 0.5**. A measure of how much two boxes overlap.
+$\text{IoU} = \frac{\text{area of intersection}}{\text{area of union}}$. Usually "correct" if **IoU ≥ 0.5**. A measure of how much two boxes overlap.
 
 ### Non-Max Suppression (NMS)
 Removes duplicate boxes for the same object:
@@ -677,17 +687,17 @@ Removes duplicate boxes for the same object:
 - Rectangles with predefined sizes and **aspect ratios**; they are **not learned** during training. Several per grid cell.
 - A ground-truth box is assigned to the anchor with the **highest** IoU (slide: IoU 0.75 / 0.80 / 0.45 → anchor 2).
 - The model predicts offsets and scales:
-  - `bx = σ(tx) + cx`, `by = σ(ty) + cy` (cx, cy — top-left corner of the grid cell)
-  - `bw = pw · e^(tw)`, `bh = ph · e^(th)` (pw, ph — anchor dimensions)
+  - $b_x = \sigma(t_x) + c_x$, $b_y = \sigma(t_y) + c_y$ (cx, cy — top-left corner of the grid cell)
+  - $b_w = p_w e^{t_w}$, $b_h = p_h e^{t_h}$ (pw, ph — anchor dimensions)
 - Then: low-confidence boxes are filtered out and NMS is applied.
 - Benefits: multi-scale detection, different aspect ratios, simpler prediction, several objects in one cell.
 - Used in: SSD ("default boxes"), Faster R-CNN (inside the RPN), YOLOv2 and later.
-- **YOLO output size:** `grid × grid × anchors × (5 + classes)`. Example: 3×3 grid, 2 anchors, 3 classes → **3×3×2×8**.
+- **YOLO output size:** $\text{grid} \times \text{grid} \times \text{anchors} \times (5 + \text{classes})$. Example: 3×3 grid, 2 anchors, 3 classes → **3×3×2×8**.
 - Without anchors: the object is assigned to the cell containing its center; with anchors: the cell containing the center **and** the anchor with the highest IoU.
 
 ### R-CNN offsets
-- Prediction: `bx = dx·w_p + x_p`, `by = dy·h_p + y_p`, `bw = w_p·e^(dw)`, `bh = h_p·e^(dh)`
-- Training target: `dx = (bx − x_p)/w_p`, `dy = (by − y_p)/h_p`, `dw = log(bw/w_p)`, `dh = log(bh/h_p)`
+- Prediction: $b_x = d_x w_p + x_p$, $b_y = d_y h_p + y_p$, $b_w = w_p e^{d_w}$, $b_h = h_p e^{d_h}$
+- Training target: $d_x = \frac{b_x - x_p}{w_p}$, $d_y = \frac{b_y - y_p}{h_p}$, $d_w = \log(b_w / w_p)$, $d_h = \log(b_h / h_p)$
 
 > On the slide w and h are swapped in the bh and bw formulas; the version above is correct.
 
@@ -724,24 +734,26 @@ A plain ("vanilla") neural network takes its input all at once, at a fixed size,
 | Many-to-many | sequence → sequence | translation (different lengths), tagging every word (NER, POS) |
 
 ### Formulas (vanilla RNN)
-```
-h_t = f_W(h_{t−1}, x_t)                    new state = f(old state, current input)
-h_t = tanh(W_hh · h_{t−1} + W_xh · x_t + b_h)
-y_t = W_hy · h_t + b_y
+```math
+\begin{aligned}
+h_t &= f_W(h_{t-1}, x_t) && \text{new state = f(old state, current input)} \\
+h_t &= \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h) \\
+y_t &= W_{hy} h_t + b_y
+\end{aligned}
 ```
 - **The same function and the same W are reused at every time step** (weight sharing). So the model size does not depend on the sequence length.
-- The slide writes `tanh(W_h h_{t−1}, W_x x_t)` with a comma — it means a sum: `tanh(W_h h_{t−1} + W_x x_t)`.
+- The slide writes $\tanh(W_h h_{t-1}, W_x x_t)$ with a comma — it means a sum: $\tanh(W_h h_{t-1} + W_x x_t)$.
 - h₀ is usually a zero vector.
 
 **Computational graph (unrolled):** the RNN is "unrolled" over time: h₀ → h₁ → h₂ → … → h_T, with one W at every step.
-- Many-to-many: a yᵢ and a loss Lᵢ at every step; total **L = Σ Lᵢ**.
+- Many-to-many: a yᵢ and a loss Lᵢ at every step; total $L = \sum_i L_i$.
 - Many-to-one: a single y from the last h_T only.
 - One-to-many: the single x goes into the first step only; later steps get **0** or the **previous output y_{t−1}** as input (exactly what happens during generation).
 
 **Training — Backpropagation Through Time (BPTT):** ordinary backprop over the unrolled graph; since W is shared across all steps, its gradient is the sum of the gradients from every step.
 
 ### Vanishing and exploding gradients
-Simplification: look only at W_h. By the time the first input x₁ reaches the last step it has been **multiplied by W_h once per step**: `x₁ · W_h^(steps)`.
+Simplification: look only at W_h. By the time the first input x₁ reaches the last step it has been **multiplied by W_h once per step**: $x_1 \cdot W_h^{\text{steps}}$.
 - **Exploding:** W_h = 2, 3 steps → x₁·2³ = 8x₁; **50 steps → 2⁵⁰ ≈ 1.1·10¹⁵**. The gradient is huge → gradient descent takes huge steps and "bounces around" the minimum.
 - **Vanishing:** if we restrict W_h < 1, e.g. 0.5 → **0.5⁵⁰ ≈ 8.9·10⁻¹⁶**. The gradient ≈ 0 → the steps are tiny and the network cannot learn from distant words.
 - Practical remedies: gradient clipping (against exploding), LSTM/GRU (against vanishing), proper initialization.
@@ -753,13 +765,15 @@ Simplification: look only at W_h. By the time the first input x₁ reaches the l
 ### LSTM (Long Short-Term Memory)
 An RNN type built to mitigate the vanishing gradient problem; a "short-term memory" that can last thousands of steps. It consists of a **cell state C_t** and three **gates** — sigmoid "valves" with values in 0..1.
 
-```
-f_t = σ(W_f·[h_{t−1}, x_t] + b_f)          forget gate — what to erase from the old memory
-i_t = σ(W_i·[h_{t−1}, x_t] + b_i)          input gate — what to write from the new information
-C̃_t = tanh(W_C·[h_{t−1}, x_t] + b_C)       new candidate value
-C_t = f_t ⊙ C_{t−1} + i_t ⊙ C̃_t            update the memory
-o_t = σ(W_o·[h_{t−1}, x_t] + b_o)          output gate — what to output from the memory
-h_t = o_t ⊙ tanh(C_t)
+```math
+\begin{aligned}
+f_t &= \sigma(W_f [h_{t-1}, x_t] + b_f) && \text{forget gate: what to erase from the old memory} \\
+i_t &= \sigma(W_i [h_{t-1}, x_t] + b_i) && \text{input gate: what to write from the new information} \\
+\tilde{C}_t &= \tanh(W_C [h_{t-1}, x_t] + b_C) && \text{new candidate value} \\
+C_t &= f_t \odot C_{t-1} + i_t \odot \tilde{C}_t && \text{update the memory} \\
+o_t &= \sigma(W_o [h_{t-1}, x_t] + b_o) && \text{output gate: what to output from the memory} \\
+h_t &= o_t \odot \tanh(C_t)
+\end{aligned}
 ```
 - Forget gate: 1 ≈ keep, 0 ≈ discard. The input gate uses the same system to choose what is written. The output gate controls which part of the current state is passed to the output.
 - **Why it helps:** C_t is updated mostly by **addition** (not a chain of multiplications); when f_t ≈ 1 the gradient flows through many steps almost unchanged.
@@ -767,15 +781,17 @@ h_t = o_t ⊙ tanh(C_t)
 
 ### GRU (Gated Recurrent Unit, 2014)
 A simplified LSTM: no separate cell state and no output gate, two gates → **fewer parameters than LSTM**, with quality close to LSTM on many tasks (music, speech, NLP).
-```
-z_t = σ(W_z·[h_{t−1}, x_t])                update gate
-r_t = σ(W_r·[h_{t−1}, x_t])                reset gate
-h̃_t = tanh(W·[r_t ⊙ h_{t−1}, x_t])
-h_t = (1 − z_t) ⊙ h_{t−1} + z_t ⊙ h̃_t
+```math
+\begin{aligned}
+z_t &= \sigma(W_z [h_{t-1}, x_t]) && \text{update gate} \\
+r_t &= \sigma(W_r [h_{t-1}, x_t]) && \text{reset gate} \\
+\tilde{h}_t &= \tanh(W [r_t \odot h_{t-1}, x_t]) \\
+h_t &= (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t
+\end{aligned}
 ```
 (Some sources, e.g. PyTorch, swap z and 1 − z — the idea is the same.)
 
-**Number of parameters** (input size x, hidden size h, one bias per block): RNN `h(h + x) + h`; GRU — 3 times that; LSTM — 4 times. Example, x = 10, h = 20: RNN **620**, GRU **1860**, LSTM **2480**.
+**Number of parameters** (input size x, hidden size h, one bias per block): RNN $h(h + x) + h$; GRU — 3 times that; LSTM — 4 times. Example, x = 10, h = 20: RNN **620**, GRU **1860**, LSTM **2480**.
 
 | | RNN | LSTM | GRU |
 |---|---|---|---|
@@ -979,8 +995,12 @@ BPE would pick `##u + ##g` (11) every time here. In iteration 4 `count(##s)` has
 
 #### Unigram Language Model (Kudo, 2018)
 - The opposite direction: start from a **large** vocabulary and **remove** unneeded tokens.
-- Each token's probability p(t) = frequency / total frequency; the probability of a segmentation P(x) = Π p(xᵢ). The best segmentation is found with **Viterbi** (smallest Σ −log p).
-- Corpus loss: **L = Σ frequency(word) · (−log P(best segmentation))**.
+- Each token's probability p(t) = frequency / total frequency; the probability of a segmentation $P(x) = \prod_i p(x_i)$. The best segmentation is found with **Viterbi** (smallest Σ −log p).
+- Corpus loss:
+
+```math
+L = \sum_{\text{word}} \text{frequency}(\text{word}) \cdot \left(-\log P(\text{best segmentation})\right)
+```
 - A token's score = how much L increases when it is removed. Tokens with the lowest scores are removed; **single characters are never removed**, so every word can always be segmented.
 
 The process in the notebook (initial vocabulary of 16 tokens: 9 characters + substrings that are not whole words and occur at least 4 times):
@@ -1064,7 +1084,9 @@ spm.SentencePieceTrainer.train(input='uz_corpus.txt', model_prefix='uz_sp',
 - **Key (K)** — "what do I contain?"
 - **Value (V)** — "what do I pass on if selected?"
 
-**Attention(Q, K, V) = softmax(Q·Kᵀ / √d_k) · V**
+```math
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+```
 
 - Q·Kᵀ — how well each pair of tokens matches (a similarity score).
 - **Dividing by √d_k:** dot products of high-dimensional vectors get large, softmax becomes almost one-hot and the gradients vanish. In GPT-2 d_k = 64, √64 = 8.
@@ -1086,7 +1108,11 @@ Several attention "heads" run in parallel, each with its own Q/K/V projections; 
 | Feed-forward | Encoder–decoder (cross) attention |
 | Add & Norm (residual + LayerNorm) after each layer | Feed-forward, Add & Norm |
 
-- **Positional encoding:** attention sees the tokens as a set and does not know their order. So a position vector is added to the embedding — sinusoidal (`PE(pos, 2i) = sin(pos / 10000^(2i/d))`, `PE(pos, 2i+1) = cos(…)`) or learned. Slide example: embedding of "NLP" [0.5, 0.3, −0.8] + position [0.1, −0.2, 0.05] = **[0.6, 0.1, −0.75]**.
+- **Positional encoding:** attention sees the tokens as a set and does not know their order. So a position vector is added to the embedding — sinusoidal or learned. Slide example: embedding of "NLP" [0.5, 0.3, −0.8] + position [0.1, −0.2, 0.05] = **[0.6, 0.1, −0.75]**.
+
+  ```math
+  PE_{(pos,\,2i)} = \sin\left(\frac{pos}{10000^{2i/d}}\right) \qquad PE_{(pos,\,2i+1)} = \cos\left(\frac{pos}{10000^{2i/d}}\right)
+  ```
 - **Add & Norm:** a layer's input is added to its output (residual) and normalized — stabilizes and speeds up training.
 - **Feed-forward:** a fully connected network applied to each token's embedding independently; adds nonlinearity.
 - **Masked attention:** a token cannot see future tokens — for autoregressive generation (GPT, text and code generation).
@@ -1132,8 +1158,8 @@ Source: the course notebook based on S. Raschka, *Build a Large Language Model (
 
 **Transformer block (pre-LayerNorm):** `x → LayerNorm → masked multi-head attention → dropout → + shortcut → LayerNorm → feed-forward (GELU) → dropout → + shortcut`. Attention mixes information between tokens; feed-forward processes each token on its own. The shortcuts (residuals) let gradients flow straight through 12 blocks (against vanishing gradients). Input and output have the same shape `[B, T, 768]`.
 
-- **LayerNorm:** `LN(x) = γ·(x − μ)/√(σ² + ε) + β`, with μ and σ² taken **over the 768 features of one token** (unlike BatchNorm: not over the batch). γ, β are learned (the normalization can be "undone"); ε = 10⁻⁵ avoids division by zero.
-- **GELU:** `0.5·x·(1 + tanh(√(2/π)·(x + 0.044715·x³)))` — smooth, slightly negative for small negative x, so neurons never completely "die" (unlike ReLU).
+- **LayerNorm:** $\text{LN}(x) = \gamma \frac{x - \mu}{\sqrt{\sigma^2 + \varepsilon}} + \beta$, with μ and σ² taken **over the 768 features of one token** (unlike BatchNorm: not over the batch). γ, β are learned (the normalization can be "undone"); ε = 10⁻⁵ avoids division by zero.
+- **GELU:** $0.5x\left(1 + \tanh\left(\sqrt{2/\pi}\left(x + 0.044715x^3\right)\right)\right)$ — smooth, slightly negative for small negative x, so neurons never completely "die" (unlike ReLU).
 - **Feed-forward:** 768 → **3,072** (×4) → GELU → 768; ≈ 4.7 M parameters per block.
 - **Multi-head attention:** `Q, K, V = x·W_q, x·W_k, x·W_v` → split into 12 heads `[B, 12, T, 64]` → `scores = Q·Kᵀ / √64` `[B, 12, T, T]` → mask → softmax → dropout → `weights·V` → merge heads → `out_proj`.
 - **Causal mask:** `mask = torch.triu(torch.ones(T, T), diagonal=1)`; scores above the diagonal (the future) are filled with `−∞` → exactly 0 after softmax, and each row still sums to 1. Reason: at generation time the future does not exist yet; training must match that, or the model would learn to copy the answer.
@@ -1205,45 +1231,39 @@ f1  = f1_score(y_true, y_pred, average="macro")
 
 ## 18. Formula sheet
 
-```
-LINEAR REGRESSION
-  h(x) = θᵀx = Xθ                         J = 1/(2m) Σ(h − y)²
-  θj := θj − α(1/m)Σ(h − y)xj             θ := θ − (α/m)Xᵀ(Xθ − y)
-  Normal equation: θ = (XᵀX)⁻¹Xᵀy
-  Ridge: J + λ/(2m) Σⱼ≥₁ θj²   (θ0 is not regularized)
-
-LOGISTIC REGRESSION
-  g(z) = 1/(1 + e⁻ᶻ),  h = g(Xθ) = P(y=1|x)
-  J = −(1/m)Σ[y log h + (1 − y) log(1 − h)]    (J = 0.693 at θ=0)
-
-METRICS
-  MSE = (1/m)Σ(ŷ − y)²   RMSE = √MSE   MAE = (1/m)Σ|ŷ − y|
-  R² = 1 − Σ(y − ŷ)²/Σ(y − ȳ)²
-  Acc = (TP + TN)/N   P = TP/(TP + FP)   R = TP/(TP + FN)   F1 = 2PR/(P + R)
-
-BAYES:  P(A|B) = P(B|A)P(A)/P(B)
-KNN:    Minkowski (Σ|xi − yi|ᵖ)^(1/p);  p=1 Manhattan, p=2 Euclidean
-DT:     E = −Σ pᵢ log₂ pᵢ    IG = E(S) − Σ|Sv|/|S|·E(Sv)
-SVM:    w·x + b = 0;   yᵢ(w·xᵢ + b) ≥ 1;   margin = 2/‖w‖;   min ½‖w‖²
-        soft: ½‖w‖² + C Σ max(0, 1 − yᵢ(wᵀxᵢ + b))
-        poly: (γxᵀz + r)ᵈ     RBF: exp(−γ‖x − z‖²)
-SCALING: MinMax (x − min)/(max − min);  Z (x − μ)/σ;  Robust (x − Q2)/(Q3 − Q1)
-IQR:    [Q1 − 1.5·IQR, Q3 + 1.5·IQR]    Z-score: |z| > 3
-K-MEANS: SSE = Σ‖x − μ_c‖²;  K-Means++: P(x) ∝ D(x)²
-PCA:    Cov = 1/(n − 1) Σ(xi − x̄)(yi − ȳ);  det(S − λI) = 0;  PC = X_c·u
-NN:     BCE (classification), MSE (regression);  W := W − α ∂J/∂W
-CNN:    out = (W − F + 2P)/S + 1;   params = F²·C·K + K;   pool: (W − F)/S + 1, 0 params
-YOLO:   bx = σ(tx) + cx;  bw = pw·e^(tw);   output = S×S×A×(5 + C)
-IoU = intersection/union;  NMS: take the highest Pc, discard the ones with IoU ≥ 0.5
-TF-IDF: tf(t,d)·log(N/df(t));  sklearn: idf = ln((1+N)/(1+df)) + 1, then L2 norm
-BPE:    merge the most frequent adjacent pair;  WordPiece: score = c(ab)/(c(a)·c(b))
-UNIGRAM: P(x) = Π p(xᵢ), Viterbi;  L = Σ freq·(−log P(x*));  sampling ∝ P(x)^α
-RNN:    h_t = tanh(W_hh·h_{t−1} + W_xh·x_t + b);  y_t = W_hy·h_t;  gradient ∝ W_h^T (2⁵⁰ explodes, 0.5⁵⁰ vanishes)
-LSTM:   C_t = f⊙C_{t−1} + i⊙C̃;  h_t = o⊙tanh(C_t);  parameters 4×RNN, GRU 3×RNN
-ATTN:   softmax(QKᵀ/√d_k)·V;  causal mask: above the diagonal → −∞
-GPT-2:  50,257 × 768 emb, 1,024 context, 12 blocks × 12 heads (64), FF 768→3,072→768;  124M (with tying)
-LOSS:   random = ln V (ln 50,257 ≈ 10.82);  perplexity = e^loss
-```
+| Topic | Formulas |
+|---|---|
+| **Linear regression** | $h(x) = \theta^T x = X\theta$, $J = \frac{1}{2m}\sum (h - y)^2$ |
+|  | $\theta_j := \theta_j - \frac{\alpha}{m}\sum (h - y)x_j$, vectorized: $\theta := \theta - \frac{\alpha}{m} X^T (X\theta - y)$ |
+|  | Normal equation: $\theta = (X^T X)^{-1} X^T y$ |
+|  | Ridge: $J + \frac{\lambda}{2m}\sum_{j \ge 1} \theta_j^2$ ($\theta_0$ is not regularized) |
+| **Logistic regression** | $g(z) = \frac{1}{1 + e^{-z}}$, $h = g(X\theta) = P(y = 1 \mid x)$ |
+|  | $J = -\frac{1}{m}\sum \left[y \log h + (1 - y)\log(1 - h)\right]$ ($J = 0.693$ at $\theta = 0$) |
+| **Metrics** | $\text{MSE} = \frac{1}{m}\sum (\hat{y} - y)^2$, $\text{RMSE} = \sqrt{\text{MSE}}$, $\text{MAE} = \frac{1}{m}\sum \lvert \hat{y} - y \rvert$ |
+|  | $R^2 = 1 - \frac{\sum (y - \hat{y})^2}{\sum (y - \bar{y})^2}$ |
+|  | $\text{Acc} = \frac{TP + TN}{N}$, $P = \frac{TP}{TP + FP}$, $R = \frac{TP}{TP + FN}$, $F_1 = \frac{2PR}{P + R}$ |
+| **Bayes** | $P(A \mid B) = \frac{P(B \mid A) P(A)}{P(B)}$ |
+| **KNN** | Minkowski $\left(\sum \lvert x_i - y_i \rvert^p\right)^{1/p}$; $p = 1$ Manhattan, $p = 2$ Euclidean |
+| **Decision Tree** | $E = -\sum p_i \log_2 p_i$, $IG = E(S) - \sum_v \frac{\lvert S_v \rvert}{\lvert S \rvert} E(S_v)$ |
+| **SVM** | $w \cdot x + b = 0$, $y_i(w \cdot x_i + b) \ge 1$, margin $= \frac{2}{\lVert w \rVert}$, $\min \frac{1}{2}\lVert w \rVert^2$ |
+|  | soft: $\frac{1}{2}\lVert w \rVert^2 + C\sum \max\left(0, 1 - y_i(w^T x_i + b)\right)$ |
+|  | poly: $(\gamma x^T z + r)^d$, RBF: $\exp\left(-\gamma \lVert x - z \rVert^2\right)$ |
+| **Scaling** | MinMax $\frac{x - \min}{\max - \min}$, Z $\frac{x - \mu}{\sigma}$, Robust $\frac{x - Q_2}{Q_3 - Q_1}$ |
+| **Outliers** | IQR: $[Q_1 - 1.5 \cdot IQR, Q_3 + 1.5 \cdot IQR]$, Z-score: $\lvert z \rvert \gt 3$ |
+| **K-Means** | $SSE = \sum \lVert x - \mu_c \rVert^2$, K-Means++: $P(x) \propto D(x)^2$ |
+| **PCA** | $\text{Cov} = \frac{1}{n - 1}\sum (x_i - \bar{x})(y_i - \bar{y})$, $\det(S - \lambda I) = 0$, $PC = X_c u$ |
+| **Neural network** | BCE (classification), MSE (regression), $W := W - \alpha \frac{\partial J}{\partial W}$ |
+| **CNN** | $W_2 = \frac{W_1 - F + 2P}{S} + 1$, params $= F^2 C K + K$, pool: $\frac{W_1 - F}{S} + 1$ (0 params) |
+| **YOLO** | $b_x = \sigma(t_x) + c_x$, $b_w = p_w e^{t_w}$, output $= S \times S \times A \times (5 + C)$ |
+|  | $\text{IoU} = \frac{\text{intersection}}{\text{union}}$; NMS: take the highest $P_c$, discard the ones with $\text{IoU} \ge 0.5$ |
+| **TF-IDF** | $\text{tf}(t,d) \cdot \log\frac{N}{\text{df}(t)}$; sklearn: $\text{idf} = \ln\frac{1 + N}{1 + \text{df}} + 1$, then L2 norm |
+| **BPE / WordPiece** | BPE: merge the most frequent adjacent pair; WordPiece: $\text{score} = \frac{c(ab)}{c(a)\, c(b)}$ |
+| **Unigram** | $P(x) = \prod p(x_i)$, Viterbi; $L = \sum \text{freq} \cdot \left(-\log P(x^{\ast})\right)$; sampling $\propto P(x)^\alpha$ |
+| **RNN** | $h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b)$, $y_t = W_{hy} h_t$; gradient $\propto W_h^T$ ($2^{50}$ explodes, $0.5^{50}$ vanishes) |
+| **LSTM / GRU** | $C_t = f \odot C_{t-1} + i \odot \tilde{C}$, $h_t = o \odot \tanh(C_t)$; parameters: LSTM $4\times$ RNN, GRU $3\times$ RNN |
+| **Attention** | $\text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$; causal mask: above the diagonal $\to -\infty$ |
+| **GPT-2** | 50,257 × 768 embedding, 1,024 context, 12 blocks × 12 heads (64), FF 768 → 3,072 → 768; 124M (with tying) |
+| **Loss** | random $= \ln V$ ($\ln 50257 \approx 10.82$); perplexity $= e^{\text{loss}}$ |
 
 ---
 
