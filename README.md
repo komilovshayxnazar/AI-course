@@ -10,6 +10,8 @@ Inha University in Tashkent'dagi **Artificial Intelligence (SOC4040)** kursining
 | [AI_Course_Study_Guide_EN.md](AI_Course_Study_Guide_EN.md) | Shu qo'llanmaning ingliz tilidagi to'liq varianti (English version of the study guide) |
 | [Imtihon_savollari_namuna.md](Imtihon_savollari_namuna.md) | 68 savollik imtihon namunasi (122 ball, shundan NLP — 12 savol), izohli javoblar kaliti bilan |
 | [Final_imtihon_NLP_Transformer.md](Final_imtihon_NLP_Transformer.md) | Final imtihon uchun NLP, tokenizatsiya, Transformer va GPT-2 savollari: 30 test, 10 ochiq savol, 8 masala (100 ball, 150 daqiqa), javoblar kaliti bilan |
+| [Sample_Exam_EN.md](Sample_Exam_EN.md) | Imtihon namunasining inglizcha varianti: har savol tagida yashirin javob ("Answer" tugmasi) |
+| [Final_Exam_NLP_Transformer_EN.md](Final_Exam_NLP_Transformer_EN.md) | Final imtihonning inglizcha varianti: har savol tagida yashirin javob, formulalar LaTeX'da |
 | [Interaktiv imtihon mashqi](https://komilovshayxnazar.github.io/AI-course/imtihon_mashqi.html) | Shu imtihonning interaktiv varianti: testlar avtomatik tekshiriladi, ball va 145 daqiqalik taymer bor (manba: `imtihon_mashqi.html`) |
 | [NLP mashqi](https://komilovshayxnazar.github.io/AI-course/nlp_mashqi.html) | Faqat NLP savollari: 12 savol, 22 ball, 40 daqiqalik taymer (manba: `nlp_mashqi.html`) |
 
