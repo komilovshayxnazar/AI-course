@@ -609,12 +609,11 @@ W_2 = \frac{W_1 - F}{S} + 1 \qquad D_2 = D_1
 **Example** (4×4 input, 2×2 window, $S = 2$ → $\frac{4-2}{2}+1 = 2$, i.e. a 2×2 output):
 
 ```math
-\begin{bmatrix} 1 & 1 & 2 & 4\\ 5 & 6 & 7 & 8\\ 3 & 2 & 1 & 0\\ 1 & 2 & 3 & 4 \end{bmatrix}
-\xrightarrow{\text{max}}
-\begin{bmatrix} 6 & 8\\ 3 & 4 \end{bmatrix}
+X = \begin{bmatrix} 1 & 1 & 2 & 4\\ 5 & 6 & 7 & 8\\ 3 & 2 & 1 & 0\\ 1 & 2 & 3 & 4 \end{bmatrix}
 \qquad
-\xrightarrow{\text{average}}
-\begin{bmatrix} 3.25 & 5.25\\ 2 & 2 \end{bmatrix}
+\text{max}(X) = \begin{bmatrix} 6 & 8\\ 3 & 4 \end{bmatrix}
+\qquad
+\text{average}(X) = \begin{bmatrix} 3.25 & 5.25\\ 2 & 2 \end{bmatrix}
 ```
 
 For example, the top-left window $\lbrace 1, 1, 5, 6 \rbrace$: max $= 6$, mean $= \frac{1+1+5+6}{4} = 3.25$.

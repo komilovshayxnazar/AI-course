@@ -609,12 +609,11 @@ W_2 = \frac{W_1 - F}{S} + 1 \qquad D_2 = D_1
 **Misol** (4×4 kirish, 2×2 oyna, $S = 2$ → $\frac{4-2}{2}+1 = 2$, ya'ni 2×2 chiqish):
 
 ```math
-\begin{bmatrix} 1 & 1 & 2 & 4\\ 5 & 6 & 7 & 8\\ 3 & 2 & 1 & 0\\ 1 & 2 & 3 & 4 \end{bmatrix}
-\xrightarrow{\text{max}}
-\begin{bmatrix} 6 & 8\\ 3 & 4 \end{bmatrix}
+X = \begin{bmatrix} 1 & 1 & 2 & 4\\ 5 & 6 & 7 & 8\\ 3 & 2 & 1 & 0\\ 1 & 2 & 3 & 4 \end{bmatrix}
 \qquad
-\xrightarrow{\text{average}}
-\begin{bmatrix} 3.25 & 5.25\\ 2 & 2 \end{bmatrix}
+\text{max}(X) = \begin{bmatrix} 6 & 8\\ 3 & 4 \end{bmatrix}
+\qquad
+\text{average}(X) = \begin{bmatrix} 3.25 & 5.25\\ 2 & 2 \end{bmatrix}
 ```
 
 Masalan, chap yuqori oyna $\lbrace 1, 1, 5, 6 \rbrace$: max $= 6$, o'rtacha $= \frac{1+1+5+6}{4} = 3.25$.
