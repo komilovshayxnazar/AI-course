@@ -2,7 +2,7 @@
 
 *O'zbekcha variant: [Qollanma_AI_kursi.md](Qollanma_AI_kursi.md)*
 
-This guide is based on the 14 lectures (PDF/PPTX), 15 Jupyter notebooks (including the 3 in `NLP codes/`) and the Homework 2 guidelines in the course folder. Each section gives the core idea, the formulas, the worked example from the slides, common mistakes, and which notebook has the hands-on part.
+This guide is based on the 19 lectures (PDF/PPTX), 15 Jupyter notebooks (including the 3 in `NLP codes/`) and the Homework 2 guidelines in the course folder. Each section gives the core idea, the formulas, the worked example from the slides, common mistakes, and which notebook has the hands-on part.
 
 **How to use it.** Read the sections in order — each builds on the previous one (for example, logistic regression reuses gradient descent from linear regression, and neural networks extend logistic regression). After each section, rewrite the matching notebook yourself, then solve the questions in `Imtihon_savollari_namuna.md`.
 
@@ -22,10 +22,13 @@ This guide is based on the 14 lectures (PDF/PPTX), 15 Jupyter notebooks (includi
 10. [Deep learning: neural networks (DNN)](#10-neural-networks-71)
 11. [Convolutional neural networks (CNN) and lightweight CNNs](#11-cnn-91-92)
 12. [Object detection and segmentation](#12-object-detection-101)
-13. [Natural language processing (NLP): text preparation, encoding, tokenization](#13-natural-language-processing-nlp)
-14. [Homework 2: training a CNN from scratch (Tiny ImageNet)](#14-homework-2-training-a-cnn-from-scratch-tiny-imagenet)
-15. [Formula sheet (cheat sheet)](#15-formula-sheet)
-16. [Study plan](#16-study-plan)
+13. [Sequence models: RNN, LSTM, GRU](#13-sequence-models-rnn-lstm-gru-111)
+14. [Natural language processing (NLP): introduction, text preparation, encoding, tokenization](#14-natural-language-processing-nlp)
+15. [Transformers and LLMs](#15-transformers-and-llms-13)
+16. [Training GPT-2 from scratch](#16-training-gpt-2-from-scratch-132)
+17. [Homework 2: training a CNN from scratch (Tiny ImageNet)](#17-homework-2-training-a-cnn-from-scratch-tiny-imagenet)
+18. [Formula sheet (cheat sheet)](#18-formula-sheet)
+19. [Study plan](#19-study-plan)
 
 ---
 
@@ -649,13 +652,143 @@ for box in results[0].boxes: print(box.cls, box.conf, box.xyxy)
 
 ---
 
-## 13. Natural language processing (NLP)
+## 13. Sequence models: RNN, LSTM, GRU (11.1)
 
-Source: the three notebooks in the `NLP codes/` folder — `Text_Preprocessing.ipynb`, `Sentiment_Analysis_of_Tweets.ipynb`, `Tokenization_Hands_On.ipynb`. The first two do sentiment classification on NLTK's `twitter_samples` dataset (5000 positive + 5000 negative tweets); the third implements modern LLM tokenizers from scratch.
+### Why RNNs
+A plain ("vanilla") neural network takes its input all at once, at a fixed size, and does not remember earlier inputs. Text, speech and time series are **sequences**: each element depends on the earlier ones and the length varies. The key idea of an RNN is an **internal (hidden) state**: a memory that is updated as the sequence is processed.
+
+### Types of sequence tasks
+| Type | Input → output | Example |
+|---|---|---|
+| One-to-one | one → one | plain classification (image → class) |
+| One-to-many | one → sequence | image captioning, music generation |
+| Many-to-one | sequence → one | sentiment analysis, video classification |
+| Many-to-many | sequence → sequence | translation (different lengths), tagging every word (NER, POS) |
+
+### Formulas (vanilla RNN)
+```
+h_t = f_W(h_{t−1}, x_t)                    new state = f(old state, current input)
+h_t = tanh(W_hh · h_{t−1} + W_xh · x_t + b_h)
+y_t = W_hy · h_t + b_y
+```
+- **The same function and the same W are reused at every time step** (weight sharing). So the model size does not depend on the sequence length.
+- The slide writes `tanh(W_h h_{t−1}, W_x x_t)` with a comma — it means a sum: `tanh(W_h h_{t−1} + W_x x_t)`.
+- h₀ is usually a zero vector.
+
+**Computational graph (unrolled):** the RNN is "unrolled" over time: h₀ → h₁ → h₂ → … → h_T, with one W at every step.
+- Many-to-many: a yᵢ and a loss Lᵢ at every step; total **L = Σ Lᵢ**.
+- Many-to-one: a single y from the last h_T only.
+- One-to-many: the single x goes into the first step only; later steps get **0** or the **previous output y_{t−1}** as input (exactly what happens during generation).
+
+**Training — Backpropagation Through Time (BPTT):** ordinary backprop over the unrolled graph; since W is shared across all steps, its gradient is the sum of the gradients from every step.
+
+### Vanishing and exploding gradients
+Simplification: look only at W_h. By the time the first input x₁ reaches the last step it has been **multiplied by W_h once per step**: `x₁ · W_h^(steps)`.
+- **Exploding:** W_h = 2, 3 steps → x₁·2³ = 8x₁; **50 steps → 2⁵⁰ ≈ 1.1·10¹⁵**. The gradient is huge → gradient descent takes huge steps and "bounces around" the minimum.
+- **Vanishing:** if we restrict W_h < 1, e.g. 0.5 → **0.5⁵⁰ ≈ 8.9·10⁻¹⁶**. The gradient ≈ 0 → the steps are tiny and the network cannot learn from distant words.
+- Practical remedies: gradient clipping (against exploding), LSTM/GRU (against vanishing), proper initialization.
+
+### RNN pros and cons
+- **Pros:** input of any length; step t can in theory use information from many steps back; the model does not grow with longer input; the same weights at every step.
+- **Cons:** the computation is sequential, so it is slow (cannot be parallelized); in practice it is hard to reach information from many steps back (vanishing gradient).
+
+### LSTM (Long Short-Term Memory)
+An RNN type built to mitigate the vanishing gradient problem; a "short-term memory" that can last thousands of steps. It consists of a **cell state C_t** and three **gates** — sigmoid "valves" with values in 0..1.
+
+```
+f_t = σ(W_f·[h_{t−1}, x_t] + b_f)          forget gate — what to erase from the old memory
+i_t = σ(W_i·[h_{t−1}, x_t] + b_i)          input gate — what to write from the new information
+C̃_t = tanh(W_C·[h_{t−1}, x_t] + b_C)       new candidate value
+C_t = f_t ⊙ C_{t−1} + i_t ⊙ C̃_t            update the memory
+o_t = σ(W_o·[h_{t−1}, x_t] + b_o)          output gate — what to output from the memory
+h_t = o_t ⊙ tanh(C_t)
+```
+- Forget gate: 1 ≈ keep, 0 ≈ discard. The input gate uses the same system to choose what is written. The output gate controls which part of the current state is passed to the output.
+- **Why it helps:** C_t is updated mostly by **addition** (not a chain of multiplications); when f_t ≈ 1 the gradient flows through many steps almost unchanged.
+- Idea: the network itself learns **when to remember and when to forget** (e.g. grammatical dependencies in NLP: subject–verb number agreement).
+
+### GRU (Gated Recurrent Unit, 2014)
+A simplified LSTM: no separate cell state and no output gate, two gates → **fewer parameters than LSTM**, with quality close to LSTM on many tasks (music, speech, NLP).
+```
+z_t = σ(W_z·[h_{t−1}, x_t])                update gate
+r_t = σ(W_r·[h_{t−1}, x_t])                reset gate
+h̃_t = tanh(W·[r_t ⊙ h_{t−1}, x_t])
+h_t = (1 − z_t) ⊙ h_{t−1} + z_t ⊙ h̃_t
+```
+(Some sources, e.g. PyTorch, swap z and 1 − z — the idea is the same.)
+
+**Number of parameters** (input size x, hidden size h, one bias per block): RNN `h(h + x) + h`; GRU — 3 times that; LSTM — 4 times. Example, x = 10, h = 20: RNN **620**, GRU **1860**, LSTM **2480**.
+
+| | RNN | LSTM | GRU |
+|---|---|---|---|
+| State | h | h and C | h |
+| Gates | none | forget, input, output | update, reset |
+| Parameters (relative) | 1× | 4× | 3× |
+| Long-range dependencies | poor | good | good |
+
+### In PyTorch
+```python
+rnn  = nn.RNN(input_size=10, hidden_size=20, batch_first=True)
+lstm = nn.LSTM(input_size=10, hidden_size=20, num_layers=2, batch_first=True)
+gru  = nn.GRU(input_size=10, hidden_size=20, batch_first=True)
+out, h_n = rnn(x)              # x: [batch, seq_len, 10] → out: [batch, seq_len, 20]
+out, (h_n, c_n) = lstm(x)      # LSTM also returns c_n (the cell state)
+y = nn.Linear(20, n_classes)(out[:, -1, :])   # many-to-one: classify from the last step
+```
+Note: PyTorch uses two biases per gate (`b_ih`, `b_hh`), so `sum(p.numel())` comes out slightly larger than the formula above.
+
+---
+
+## 14. Natural language processing (NLP)
+
+Source: the lectures `12. NLP Intro.pdf` and `12.2. Tokenization_LLMs.pdf` and the three notebooks in the `NLP codes/` folder — `Text_Preprocessing.ipynb`, `Sentiment_Analysis_of_Tweets.ipynb`, `Tokenization_Hands_On.ipynb`. The first two do sentiment classification on NLTK's `twitter_samples` dataset (5000 positive + 5000 negative tweets); the third implements modern LLM tokenizers from scratch.
 
 The overall pipeline: **raw text → cleaning → tokenization → normalization (stopwords, stemming/lemmatization) → numeric vector → ML model.** A model only works with numbers, so much of NLP is about turning text into a good vector.
 
-### 13.1 Cleaning and normalizing text (`Text_Preprocessing.ipynb`)
+### 14.0 Introduction to NLP (lecture 12)
+
+**NLP** is the field of AI that uses machine learning to let computers understand and communicate in human language.
+
+**Main tasks:** named entity recognition (NER), part-of-speech (POS) tagging, speech recognition, natural language generation (NLG), sentiment analysis, text classification, text summarization, translation.
+
+**Three approaches (in historical order):**
+| Approach | How it works | Drawback |
+|---|---|---|
+| Rules-based | pre-written if-then rules | only answers specific prompts, does not scale |
+| Statistical | ML extracts text elements and assigns a probability to each meaning; the idea of mapping words to **vectors** comes from here (regression, Markov models) | needs hand-crafted features |
+| Deep learning | neural networks learn from large raw data; the dominant approach today | needs lots of data and compute |
+
+**ML/DL-based NLP flow:** data acquisition → text extraction and cleanup → preprocessing → feature engineering → model building → evaluation → deployment → monitoring and update.
+
+**Types of tokenization:** word, sentence, subword, whitespace and character level.
+
+**Slide examples:**
+- Stopwords: "This is an example of a sentence that has stop words." → "example sentence stop words".
+- Stemming: "running", "runner", "ran" → "run", "runner", "ran" (rule-based, does not know the meaning; "easily" → "easili").
+- Lemmatization: "running", "better", "feet" → "run", "good", "foot" (uses a dictionary and the part of speech).
+
+**One-hot (for words):** vocabulary ["cat", "dog", "fish", "bird"] → cat = [1, 0, 0, 0], dog = [0, 1, 0, 0] … Simple, but the vectors are very sparse and long.
+
+**BoW example:** S1 = "Hi, I love NLP", S2 = "I am learning NLP now". Vocabulary: [Hi, I, love, NLP, am, learning, now].
+S1 → [1, 1, 1, 1, 0, 0, 0], S2 → [0, 1, 0, 1, 1, 1, 1]. Word order and context are lost.
+
+**TF-IDF example (the same two documents):** TF = count of the word / number of words in the document (4 in S1, 5 in S2); IDF = ln(N / df).
+
+| Word | TF (S1) | TF (S2) | df | IDF |
+|---|---|---|---|---|
+| Hi | 0.25 | 0 | 1 | ln 2 ≈ 0.69 |
+| I | 0.25 | 0.2 | 2 | ln 1 = 0 |
+| love | 0.25 | 0 | 1 | 0.69 |
+| NLP | 0.25 | 0.2 | 2 | 0 |
+| am, learning, now | 0 | 0.2 | 1 | 0.69 |
+
+TF-IDF(S1) = [0.1725, 0, 0.1725, 0, 0, 0, 0]; TF-IDF(S2) = [0, 0, 0, 0, 0.138, 0.138, 0.138]. "I" and "NLP", present in both documents, get zero weight.
+
+**Distributed representations — Word2Vec, GloVe, FastText:** a word is a dense fixed-length vector learned from a large corpus; words with similar meanings have close vectors. Famous example: **King − Man + Woman ≈ Queen** (300-dimensional Word2Vec vectors; the "male" concept is removed and "female" is added). Drawback — they are **static**: one word (polysemy) always gets one vector.
+
+**Contextual representations — BERT, GPT, RoBERTa, T5:** attention produces a vector for each word that depends on its context in the sentence (§15). Best results, but high computational cost.
+
+### 14.1 Cleaning and normalizing text (`Text_Preprocessing.ipynb`)
 
 | Step | What it does | Code |
 |---|---|---|
@@ -680,7 +813,7 @@ The overall pipeline: **raw text → cleaning → tokenization → normalization
 
 Be careful when removing stopwords: `not` and `no` are on the stopword list too, while in sentiment they flip the meaning (`not good`).
 
-### 13.2 Turning text into vectors (encoding)
+### 14.2 Turning text into vectors (encoding)
 
 | Method | Vector | Property |
 |---|---|---|
@@ -708,7 +841,7 @@ with torch.no_grad():
 vec = out.last_hidden_state.mean(dim=1)   # average over tokens → 768 dimensions
 ```
 
-### 13.3 Sentiment classification results (`Sentiment_Analysis_of_Tweets.ipynb`)
+### 14.3 Sentiment classification results (`Sentiment_Analysis_of_Tweets.ipynb`)
 
 Everywhere `train_test_split(test_size=0.2, random_state=42)`, i.e. 8000 train / 2000 test.
 
@@ -732,9 +865,23 @@ Other observations:
 - Decision Tree < Random Forest — the ensemble reduces variance (§6).
 - In the notebook the vectorizer is `fit` on all the data and only then split. The correct way is to `fit` on train only and only `transform` the test set (the data-leakage rule from §8 applies here too).
 
-### 13.4 Modern tokenization (`Tokenization_Hands_On.ipynb`)
+### 14.4 Modern tokenization (`Tokenization_Hands_On.ipynb`)
 
 **Why subwords?** A word-level vocabulary gets huge and a new word becomes `[UNK]`. At the character level the sequences are very long. Subword tokens sit in between: frequent words are one token, rare words are split into pieces.
+
+**Where the tokenizer sits in an LLM (lecture 12.2):** raw text → tokenizer → token IDs → embedding (V × d matrix) → Transformer → softmax over V for the next token. Three things matter:
+- **Vocabulary size V** sets the size of the embedding and output layers (V × d parameters each).
+- **Sequence length n:** attention cost grows with n², so fewer tokens per text = cheaper and a longer context.
+- **Coverage:** every possible input must map to known tokens, otherwise `[UNK]` and information is lost.
+
+| | Character level | Word level | Subword |
+|---|---|---|---|
+| Vocabulary | tiny (hundreds) | huge (millions) | 32K–256K |
+| Unknown words | none | `[UNK]` | none (byte/char base) |
+| Sequences | very long | short | medium |
+| Drawback | units carry little meaning | misses run / runs / running links | — |
+
+**History of BPE:** Gage (1994) — a data-compression algorithm; Sennrich et al. (2016) — subwords for neural machine translation; GPT-2 (2019) — byte-level BPE, vocabulary **50,257** (256 bytes + 50,000 merges + `<|endoftext|>`); today tiktoken (cl100k / o200k, GPT-4 family), Llama 3 (128K).
 
 Training text in the notebook (16 words): `pugs`×6, `hugs`×4, `nut`×3, `news`×2, `pug`×1. Character counts: u 14, s 12, g 11, p 7, n 5, h 4, t 3, e 2, w 2.
 
@@ -791,12 +938,33 @@ Example: candidates for `hugs`: `hug|s` 3.332 + 2.234 = **5.566** (best), `h|ugs
 
 **Subword regularization:** during training, instead of Viterbi a segmentation is *sampled* with probability proportional to **P(x)^α**. The model sees several splits of the same word and becomes more robust to errors. Small α — a flatter distribution, large α — closer to the best one.
 
+Sampling distribution for `hugs` (iteration-1 model, α = 1): P(hug|s) = (4/112)·(12/112) = 0.00383; the sum over all 7 segmentations is 0.01140 → share **33.6%**.
+
+| Segmentation | P(x) | Share |
+|---|---|---|
+| hug\|s | 0.00383 | 33.6% |
+| h\|ugs | 0.00319 | 28.0% |
+| hu\|gs | 0.00319 | 28.0% |
+| h\|u\|gs | 0.00040 | 3.5% |
+| h\|ug\|s, hu\|g\|s | 0.00038 | 3.3% each |
+| h\|u\|g\|s | 0.00005 | 0.4% |
+
+α → 0 — close to uniform (more noise); α → ∞ — always hug|s (= Viterbi). At inference Viterbi is always used: one fixed output.
+
 #### SentencePiece
 - Not a new algorithm but a **toolkit**: it runs BPE or Unigram **on raw text** (without splitting into words first). So it also suits languages without spaces (Chinese, Japanese).
 - Steps: Unicode **NFKC normalization** → every space becomes the visible **`▁`** (U+2581) symbol → a `▁` is also added at the start of the text (*dummy prefix*).
 - Decoding is **lossless**: join the tokens and replace `▁` with a space. `'hugs pugs nut'` → `['▁', 'h', 'ugs', '▁pugs', '▁', 'n', 'u', 't']` → `'hugs pugs nut'`.
 - **Byte fallback:** a character not seen in training is normally `<unk>`; with byte fallback on, it is split into its UTF-8 bytes: `pugʻ` → `['▁p', 'ug', '<0xCA>', '<0xBB>']` (the Uzbek ʻ = U+02BB).
 - In the notebook the SentencePiece-BPE merges come out the same as byte-level BPE: ug, ugs, ▁p, ▁pugs.
+- In the `▁` scheme `hugs` is always one type (`▁hugs` ×4); in the `Ġ` scheme `hugs` ×1 and `Ġhugs` ×3 are two different types.
+- `model_type`: **unigram** (default), bpe, char or word.
+- **Tip for Uzbek:** the mark in oʻ can be typed as ʻ (U+02BB), ‘ (U+2018) or ' (U+0027); NFKC does not unify them → add a custom normalization rule.
+```python
+import sentencepiece as spm
+spm.SentencePieceTrainer.train(input='uz_corpus.txt', model_prefix='uz_sp',
+    vocab_size=32000, model_type='unigram', character_coverage=0.9995, byte_fallback=True)
+```
 
 #### Comparing the four methods
 
@@ -807,7 +975,7 @@ Example: candidates for `hugs`: `hug|s` 3.332 + 2.234 = **5.566** (best), `h|ugs
 | Space marker | `Ġ` at word start | `##` inside a word | — | `▁` at word start |
 | Unknown character | none (256 bytes) | `[UNK]` | single characters | `<unk>` or byte fallback |
 | Encoding | merges in order | greedy longest-match | Viterbi | depends on the algorithm |
-| Models | GPT-2, GPT-3/4, RoBERTa | BERT, DistilBERT | T5, ALBERT, XLNet | T5, LLaMA, mBART |
+| Models | GPT-2/3/4, RoBERTa, Llama 3 | BERT, DistilBERT, ELECTRA | T5, ALBERT, XLNet | Llama 2, Mistral 7B, T5, Gemma |
 | `hugs` | `h ugs` | `h ##u ##gs` | `hug s` | `▁ h ugs` |
 
 **Common mistakes:**
@@ -817,9 +985,134 @@ Example: candidates for `hugs`: `hug|s` 3.332 + 2.234 = **5.566** (best), `h|ugs
 4. Saying byte-level BPE has an `[UNK]`: 256 bytes cover everything.
 5. Treating SentencePiece as a separate algorithm.
 
+**Practical lessons (from the lecture):**
+1. Byte-level BPE and SentencePiece-BPE learn the same merges; the difference is `Ġ` vs `▁` and bytes vs characters.
+2. BPE chases the most frequent pairs; WordPiece and Unigram ask which units best explain the data.
+3. Vocabulary size is a trade-off: larger V → shorter sequences but bigger embedding/output layers. Trend: 32K (Llama 2) → 128K (Llama 3) → 256K (Gemma).
+4. Tokenizers are not language-neutral: under-represented languages such as Uzbek need more tokens for the same content → higher cost and a shorter effective context (example in §16: 14 words → 33 tokens).
+
 ---
 
-## 14. Homework 2: training a CNN from scratch (Tiny ImageNet)
+## 15. Transformers and LLMs (13)
+
+### Why Transformers
+- **RNN/LSTM:** sequential (slow, not parallel), weak long-term memory (§13).
+- **CNN:** good at local patterns, weak at long-range dependencies.
+- **Attention:** a direct connection between any two tokens → the Transformer computes **in parallel** and sees **global context**. Source: Vaswani et al., "Attention Is All You Need" (2017).
+
+### Attention
+"Pay more attention to important words." Each token gets three vectors:
+- **Query (Q)** — "what am I looking for?"
+- **Key (K)** — "what do I contain?"
+- **Value (V)** — "what do I pass on if selected?"
+
+**Attention(Q, K, V) = softmax(Q·Kᵀ / √d_k) · V**
+
+- Q·Kᵀ — how well each pair of tokens matches (a similarity score).
+- **Dividing by √d_k:** dot products of high-dimensional vectors get large, softmax becomes almost one-hot and the gradients vanish. In GPT-2 d_k = 64, √64 = 8.
+- softmax — weights where each row sums to 1; the result is a weighted average of the V vectors.
+- **Self-attention** — Q, K, V come from the same sequence: each position weighs the relevance of every other position in that sequence.
+
+**Worked example** (2 tokens, d_k = 2): Q = [[1, 0], [0, 1]], K = [[1, 0], [1, 1]], V = [[1, 2], [3, 4]].
+- Token 1: Q₁·Kᵀ = [1, 1] → /√2 = [0.707, 0.707] → softmax [0.5, 0.5] → output 0.5·[1, 2] + 0.5·[3, 4] = **[2, 3]**.
+- Token 2: Q₂·Kᵀ = [0, 1] → [0, 0.707] → softmax [0.33, 0.67] → output ≈ **[2.34, 3.34]**.
+- With a causal mask token 1 sees only itself → output = V₁ = [1, 2].
+
+### Multi-head attention
+Several attention "heads" run in parallel, each with its own Q/K/V projections; the results are concatenated and passed through a linear layer. Each head learns a different relation: e.g. head 1 subject–verb, head 2 coreference (who a pronoun refers to), head 3 positional nearness.
+
+### Transformer architecture
+| Encoder block | Decoder block |
+|---|---|
+| Self-attention | **Masked** self-attention |
+| Feed-forward | Encoder–decoder (cross) attention |
+| Add & Norm (residual + LayerNorm) after each layer | Feed-forward, Add & Norm |
+
+- **Positional encoding:** attention sees the tokens as a set and does not know their order. So a position vector is added to the embedding — sinusoidal (`PE(pos, 2i) = sin(pos / 10000^(2i/d))`, `PE(pos, 2i+1) = cos(…)`) or learned. Slide example: embedding of "NLP" [0.5, 0.3, −0.8] + position [0.1, −0.2, 0.05] = **[0.6, 0.1, −0.75]**.
+- **Add & Norm:** a layer's input is added to its output (residual) and normalized — stabilizes and speeds up training.
+- **Feed-forward:** a fully connected network applied to each token's embedding independently; adds nonlinearity.
+- **Masked attention:** a token cannot see future tokens — for autoregressive generation (GPT, text and code generation).
+
+### Types of models
+| Type | Models | Good for |
+|---|---|---|
+| Encoder-only | BERT, RoBERTa | classification, sentiment, NER, embeddings |
+| Decoder-only | GPT-3, GPT-4, LLaMA, Falcon | text generation, chatbots, dialog |
+| Encoder–decoder | T5, BART | translation, summarization, paraphrasing |
+
+**Scaling laws:** LLM quality improves with more parameters, more data, more compute and better training recipes.
+
+**Tokenization:** BPE, WordPiece, SentencePiece, tiktoken for GPT; token ≠ word ("Smartphone" → "Smart" + "phone"). Details in §14.4.
+
+---
+
+## 16. Training GPT-2 from scratch (13.2)
+
+Source: the course notebook based on S. Raschka, *Build a Large Language Model (From Scratch)*. Data: a Kaggle CSV of BBC news articles. **Key idea:** a language model is trained only to **predict the next token**; no human labels are needed — the text itself provides the answers (**self-supervised learning**).
+
+### Part 1: data preparation
+1. **Load:** `text = " ".join(df["Text"])` — all articles into one long string (5,064,908 characters). The `Label` column is not needed: each token's "label" is the next token. One stream can be cut into equal windows, with nothing wasted on padding.
+2. **Light cleaning:** only `\n` is removed (5,041,383 characters). Unlike classic NLP, punctuation, capitals, numbers and stopwords are **kept** — the model must learn to write real text. (Replacing `\n` with a space is safer: otherwise the headline and body run together.)
+3. **Tokenization:** `tiktoken.get_encoding("gpt2")` — byte-level BPE, vocabulary **50,257**. "gordon" is not in the vocabulary → " g" + "ordon". The space is part of the token (" to"), so decoding returns the exact text. `<|endoftext|>` = ID **50256** (the last one), a document boundary; without `allowed_special` tiktoken refuses to encode it.
+   - **Lesson about Uzbek:** "Yasha vatan xur vatan …" — **14 words → 33 tokens** ("Dunyoga" alone is 3 tokens). The merges were learned on English text; more tokens = a shorter effective context and slower training. Uzbek LLMs need a tokenizer trained on Uzbek text.
+4. **Task:** a 9-word sentence gives 8 training examples at once (context → next word).
+5. **Sliding window:** `input = ids[i : i + max_length]`, `target = ids[i + 1 : i + max_length + 1]` — the target is the input **shifted by one token**. `stride` — how far the window moves (`stride = max_length` → no overlap; smaller → overlapping samples, roughly `len/stride` of them). `GPTDatasetV1` + `DataLoader(batch_size, shuffle, drop_last=True)`.
+6. **Train/val:** the text is split 90/10 **before windowing** — no window belongs to both sets (honest validation). `context_length = stride = 1024`, `batch_size = 2` → a batch of `[2, 1024]` = 2,048 predictions.
+
+### Part 2: the GPT-2 small (124M) architecture
+| Parameter | Value | Meaning |
+|---|---|---|
+| vocab_size | 50,257 | rows of the token embedding and number of output logits |
+| context_length | 1,024 | maximum tokens seen at once; size of the position table |
+| emb_dim | 768 | size of each token vector |
+| n_heads | 12 | each head works in 768 / 12 = 64 dimensions |
+| n_layers | 12 | number of transformer blocks |
+| drop_rate | 0.1 | 10% of activations are zeroed during training |
+| qkv_bias | False | no bias in the Q, K, V projections |
+
+**Data flow:** token IDs `[B, T]` → token embedding (50,257 × 768) **+** positional embedding (1,024 × 768, **learned**, not sinusoidal) → dropout → **12 × transformer block** → final LayerNorm → linear output (768 → 50,257) → logits `[B, T, 50257]`. At each position the highest logit is the guess for the next token. The position table has 1,024 rows, which is why GPT-2 cannot read more than 1,024 tokens at once.
+
+**Transformer block (pre-LayerNorm):** `x → LayerNorm → masked multi-head attention → dropout → + shortcut → LayerNorm → feed-forward (GELU) → dropout → + shortcut`. Attention mixes information between tokens; feed-forward processes each token on its own. The shortcuts (residuals) let gradients flow straight through 12 blocks (against vanishing gradients). Input and output have the same shape `[B, T, 768]`.
+
+- **LayerNorm:** `LN(x) = γ·(x − μ)/√(σ² + ε) + β`, with μ and σ² taken **over the 768 features of one token** (unlike BatchNorm: not over the batch). γ, β are learned (the normalization can be "undone"); ε = 10⁻⁵ avoids division by zero.
+- **GELU:** `0.5·x·(1 + tanh(√(2/π)·(x + 0.044715·x³)))` — smooth, slightly negative for small negative x, so neurons never completely "die" (unlike ReLU).
+- **Feed-forward:** 768 → **3,072** (×4) → GELU → 768; ≈ 4.7 M parameters per block.
+- **Multi-head attention:** `Q, K, V = x·W_q, x·W_k, x·W_v` → split into 12 heads `[B, 12, T, 64]` → `scores = Q·Kᵀ / √64` `[B, 12, T, T]` → mask → softmax → dropout → `weights·V` → merge heads → `out_proj`.
+- **Causal mask:** `mask = torch.triu(torch.ones(T, T), diagonal=1)`; scores above the diagonal (the future) are filled with `−∞` → exactly 0 after softmax, and each row still sums to 1. Reason: at generation time the future does not exist yet; training must match that, or the model would learn to copy the answer.
+
+**Parameter count:**
+| Component | Parameters |
+|---|---|
+| Token embedding 50,257 × 768 | 38,597,376 |
+| Positional embedding 1,024 × 768 | 786,432 |
+| 12 blocks × 7,085,568 | 85,026,816 |
+| Final LayerNorm | 1,536 |
+| Output head 768 × 50,257 | 38,597,376 |
+| **Total (the notebook's model)** | **163,009,536** |
+| **With weight tying** (output = embedding matrix) | **124,412,160** ("124M") |
+
+One block: Q, K, V 3 × 768² = 1,769,472; out_proj 768² + 768 = 590,592; feed-forward 768·3,072 + 3,072 + 3,072·768 + 768 = 4,722,432; two LayerNorms 4 × 768 = 3,072.
+
+> The slide's chart shows the positional embedding as 0.0 M and the final LayerNorm as 0.8 M — they are swapped: the positional embedding is ≈ 0.8 M and LayerNorm ≈ 0.
+
+### Part 3: training and generation
+- **Loss:** `F.cross_entropy(logits.flatten(0, 1), targets.flatten())` — every position is a 50,257-class classification problem. Expected loss of a random model: **ln(50,257) ≈ 10.82**; the untrained model started at 10.17 (train) / 10.13 (val) — a sanity check.
+- **Perplexity = e^loss** — roughly how many tokens the model is choosing between: loss 10.8 ≈ 50,000, loss 3 ≈ 20.
+- **Training loop:** `optimizer.zero_grad()` → `loss = calc_loss_batch(...)` → `loss.backward()` → `optimizer.step()`; `model.train()` / `model.eval()` switch dropout on/off. Every 5 steps, evaluate on 5 train and 5 val batches.
+- **Settings:** `AdamW(lr=4e-4, weight_decay=0.1)`, 1 epoch. AdamW — an adaptive step size for every parameter + weight decay decoupled from the gradient (the standard for transformers). Device: `cuda` → `mps` → `cpu`; the model and every batch must be on the same device.
+- **Result:** train loss fell by ≈ 2.4 in 16 updates; the train and val curves are close — no overfitting. Train falling while val rises = memorization (overfitting) has begun.
+- **Generation (greedy):** crop the context to the last 1,024 tokens → forward → last-position logits `logits[:, -1, :]` → `argmax` → append, `max_new_tokens` times. After 15 steps the output is still gibberish — the model has learned which tokens exist, not how they combine. To improve: more epochs, a larger corpus, or load OpenAI's pretrained GPT-2 weights and fine-tune. Greedy decoding tends to repeat; **temperature** and **top-k sampling** add variety.
+
+**Common mistakes:**
+1. Thinking the target equals the input — it is shifted by one token.
+2. Windowing first and splitting into train/val afterwards (windows can land in both sets).
+3. Forgetting to divide by √d_k or to apply the causal mask.
+4. Confusing LayerNorm with BatchNorm: LayerNorm normalizes over one token's features.
+5. Counting "124M" without weight tying (you get 163M).
+
+---
+
+## 17. Homework 2: training a CNN from scratch (Tiny ImageNet)
 
 Source: `Homework-2_Guidelines_AI-IUT-Fall-2026-version-3.docx.pdf`. The submission deadline was 30 November 2026; the rules are still useful for the exam — they are a practical application of §8 (data leakage) and §11 (CNN).
 
@@ -852,7 +1145,7 @@ f1  = f1_score(y_true, y_pred, average="macro")
 
 ---
 
-## 15. Formula sheet
+## 18. Formula sheet
 
 ```
 LINEAR REGRESSION
@@ -887,11 +1180,16 @@ IoU = intersection/union;  NMS: take the highest Pc, discard the ones with IoU �
 TF-IDF: tf(t,d)·log(N/df(t));  sklearn: idf = ln((1+N)/(1+df)) + 1, then L2 norm
 BPE:    merge the most frequent adjacent pair;  WordPiece: score = c(ab)/(c(a)·c(b))
 UNIGRAM: P(x) = Π p(xᵢ), Viterbi;  L = Σ freq·(−log P(x*));  sampling ∝ P(x)^α
+RNN:    h_t = tanh(W_hh·h_{t−1} + W_xh·x_t + b);  y_t = W_hy·h_t;  gradient ∝ W_h^T (2⁵⁰ explodes, 0.5⁵⁰ vanishes)
+LSTM:   C_t = f⊙C_{t−1} + i⊙C̃;  h_t = o⊙tanh(C_t);  parameters 4×RNN, GRU 3×RNN
+ATTN:   softmax(QKᵀ/√d_k)·V;  causal mask: above the diagonal → −∞
+GPT-2:  50,257 × 768 emb, 1,024 context, 12 blocks × 12 heads (64), FF 768→3,072→768;  124M (with tying)
+LOSS:   random = ln V (ln 50,257 ≈ 10.82);  perplexity = e^loss
 ```
 
 ---
 
-## 16. Study plan
+## 19. Study plan
 
 | Day | Topic | Practice |
 |---|---|---|
@@ -903,8 +1201,9 @@ UNIGRAM: P(x) = Π p(xᵢ), Viterbi;  L = Σ freq·(−log P(x*));  sampling ∝
 | 6 | §9: K-Means, K-Means++, PCA | `K-Means.ipynb`, `PCA.ipynb` — solve the PCA example by hand |
 | 7 | §10–11: NN, backprop, activations, CNN size/parameter counts | `Neural_Network.ipynb` |
 | 8 | §12: detection, IoU, NMS, anchors, YOLO, segmentation | `object_detection.ipynb` |
-| 9 | §13–14: NLP — cleaning, stemming/lemmatization, BoW/TF-IDF/embeddings, BPE/WordPiece/Unigram/SentencePiece; Homework 2 rules | the three notebooks in `NLP codes/` — redo the BPE and WordPiece merges on paper |
-| 10 | Write the formula sheet from memory + solve the sample exam under time | `Imtihon_savollari_namuna.md` |
+| 9 | §13–14: RNN/LSTM/GRU, vanishing gradients; NLP — cleaning, stemming/lemmatization, BoW/TF-IDF/embeddings, BPE/WordPiece/Unigram/SentencePiece | the three notebooks in `NLP codes/` — redo the BPE and WordPiece merges on paper |
+| 10 | §15–17: attention, Transformer, GPT-2 architecture and training; Homework 2 rules | Compute the attention example by hand; recount the GPT-2 parameters |
+| 11 | Write the formula sheet from memory + solve the sample exam under time | `Imtihon_savollari_namuna.md` |
 
 **Most common exam mistakes:**
 1. Fitting the scaler/SMOTE on test as well (data leakage).
@@ -917,3 +1216,5 @@ UNIGRAM: P(x) = Π p(xᵢ), Viterbi;  L = Σ freq·(−log P(x*));  sampling ∝
 8. Confusing KNN and K-Means: KNN is supervised classification (k — number of neighbours), K-Means is unsupervised clustering (K — number of clusters).
 9. Confusing the BPE (raw frequency) and WordPiece (normalized score) criteria; forgetting that Unigram shrinks the vocabulary.
 10. Fitting TF-IDF/CountVectorizer on train + test together — this is data leakage too.
+11. "Fixing" exploding gradients with W_h < 1 and running into vanishing gradients; forgetting that the LSTM updates its memory by addition.
+12. Forgetting to divide by √d_k in attention or the causal mask in the decoder; confusing LayerNorm with BatchNorm.

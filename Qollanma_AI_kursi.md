@@ -2,7 +2,7 @@
 
 *English version: [AI_Course_Study_Guide_EN.md](AI_Course_Study_Guide_EN.md)*
 
-Ushbu qo'llanma kurs papkasidagi 14 ta ma'ruza (PDF/PPTX), 15 ta Jupyter notebook (shu jumladan `NLP codes/` dagi 3 ta) va Homework 2 yo'riqnomasi asosida tuzilgan. Har bir bo'limda: asosiy g'oya, formulalar, slayddagi ishlangan misol, tez-tez uchraydigan xatolar va qaysi notebookda amaliyot borligi ko'rsatilgan.
+Ushbu qo'llanma kurs papkasidagi 19 ta ma'ruza (PDF/PPTX), 15 ta Jupyter notebook (shu jumladan `NLP codes/` dagi 3 ta) va Homework 2 yo'riqnomasi asosida tuzilgan. Har bir bo'limda: asosiy g'oya, formulalar, slayddagi ishlangan misol, tez-tez uchraydigan xatolar va qaysi notebookda amaliyot borligi ko'rsatilgan.
 
 **Qanday foydalanish kerak.** Bo'limlarni tartib bilan o'qing — har biri oldingisiga tayanadi (masalan, logistik regressiya chiziqli regressiyadagi gradient descentni, neyron tarmoq esa logistik regressiyani davom ettiradi). Har bo'limdan keyin tegishli notebookni o'zingiz qaytadan yozib chiqing, keyin `Imtihon_savollari_namuna.md` dagi savollarni yeching.
 
@@ -22,10 +22,13 @@ Ushbu qo'llanma kurs papkasidagi 14 ta ma'ruza (PDF/PPTX), 15 ta Jupyter noteboo
 10. [Chuqur o'rganish: neyron tarmoqlar (DNN)](#10-neyron-tarmoqlar-71)
 11. [Konvolyutsion neyron tarmoqlar (CNN) va yengil CNN](#11-cnn-91-92)
 12. [Obyektlarni aniqlash (Object Detection) va segmentatsiya](#12-object-detection-101)
-13. [Tabiiy tilni qayta ishlash (NLP): matn tayyorlash, encoding, tokenizatsiya](#13-tabiiy-tilni-qayta-ishlash-nlp)
-14. [Homework 2: CNN'ni noldan o'qitish (Tiny ImageNet)](#14-homework-2-cnnni-noldan-oqitish-tiny-imagenet)
-15. [Formulalar varag'i (cheat sheet)](#15-formulalar-varagi)
-16. [O'qish rejasi](#16-oqish-rejasi)
+13. [Ketma-ket modellar: RNN, LSTM, GRU](#13-ketma-ket-modellar-rnn-lstm-gru-111)
+14. [Tabiiy tilni qayta ishlash (NLP): kirish, matn tayyorlash, encoding, tokenizatsiya](#14-tabiiy-tilni-qayta-ishlash-nlp)
+15. [Transformerlar va LLM](#15-transformerlar-va-llm-13)
+16. [GPT-2 ni noldan o'qitish](#16-gpt-2-ni-noldan-oqitish-132)
+17. [Homework 2: CNN'ni noldan o'qitish (Tiny ImageNet)](#17-homework-2-cnnni-noldan-oqitish-tiny-imagenet)
+18. [Formulalar varag'i (cheat sheet)](#18-formulalar-varagi)
+19. [O'qish rejasi](#19-oqish-rejasi)
 
 ---
 
@@ -649,13 +652,143 @@ for box in results[0].boxes: print(box.cls, box.conf, box.xyxy)
 
 ---
 
-## 13. Tabiiy tilni qayta ishlash (NLP)
+## 13. Ketma-ket modellar: RNN, LSTM, GRU (11.1)
 
-Manba: `NLP codes/` papkasidagi uchta notebook — `Text_Preprocessing.ipynb`, `Sentiment_Analysis_of_Tweets.ipynb`, `Tokenization_Hands_On.ipynb`. Birinchi ikkitasi NLTK'ning `twitter_samples` datasetida (5000 ijobiy + 5000 salbiy tvit) sentiment tasnifini qiladi, uchinchisi zamonaviy LLM tokenizatorlarini noldan yozadi.
+### Nima uchun RNN kerak
+Oddiy ("vanilla") neyron tarmoq kirishni bir martada, belgilangan o'lchamda oladi va oldingi kirishlarni eslab qolmaydi. Matn, nutq, vaqt qatorlari esa **ketma-ketlik**: har bir element oldingilariga bog'liq va uzunligi har xil. RNN'ning asosiy g'oyasi — **ichki holat (hidden state)**: ketma-ketlik bo'ylab yurgan sari yangilanib boradigan xotira.
+
+### Ketma-ketlik vazifalari turlari
+| Tur | Kirish → chiqish | Misol |
+|---|---|---|
+| One-to-one | bitta → bitta | oddiy tasnif (rasm → sinf) |
+| One-to-many | bitta → ketma-ketlik | rasmga izoh yozish (image captioning), musiqa generatsiyasi |
+| Many-to-one | ketma-ketlik → bitta | sentiment tahlili, video tasnifi |
+| Many-to-many | ketma-ketlik → ketma-ketlik | tarjima (uzunliklar har xil), har bir so'zga teg qo'yish (NER, POS) |
+
+### Formulalar (vanilla RNN)
+```
+h_t = f_W(h_{t−1}, x_t)                    yangi holat = f(eski holat, joriy kirish)
+h_t = tanh(W_hh · h_{t−1} + W_xh · x_t + b_h)
+y_t = W_hy · h_t + b_y
+```
+- **Bir xil funksiya va bir xil W har bir vaqt qadamida qayta ishlatiladi** (weight sharing). Shuning uchun model hajmi ketma-ketlik uzunligiga bog'liq emas.
+- Slaydda `tanh(W_h h_{t−1}, W_x x_t)` deb vergul bilan yozilgan — ma'nosi yig'indi: `tanh(W_h h_{t−1} + W_x x_t)`.
+- h₀ odatda nol vektor.
+
+**Hisoblash grafi (unrolled):** RNN vaqt bo'yicha "yoyiladi": h₀ → h₁ → h₂ → … → h_T, har bir qadamda bitta W.
+- Many-to-many: har qadamda yᵢ va loss Lᵢ; umumiy **L = Σ Lᵢ**.
+- Many-to-one: faqat oxirgi h_T dan bitta y.
+- One-to-many: bitta x faqat birinchi qadamga beriladi; keyingi qadamlarga kirish sifatida **0** yoki **oldingi chiqish y_{t−1}** beriladi (generatsiyada aynan shunday).
+
+**O'qitish — Backpropagation Through Time (BPTT):** yoyilgan graf bo'yicha oddiy backprop; W barcha qadamlarda umumiy bo'lgani uchun uning gradienti har bir qadamdagi gradientlar yig'indisi.
+
+### Yo'qolib boruvchi va portlovchi gradient
+Soddalashtirish: faqat W_h ni qaraymiz. Birinchi kirish x₁ oxirgi qadamga yetguncha **W_h ga qadamlar soni marta ko'paytiriladi**: `x₁ · W_h^(qadamlar)`.
+- **Portlash (exploding):** W_h = 2, 3 qadam → x₁·2³ = 8x₁; **50 qadam → 2⁵⁰ ≈ 1.1·10¹⁵**. Gradient juda katta → gradient descent juda katta qadam tashlaydi, minimum atrofida "sakraydi".
+- **Yo'qolish (vanishing):** W_h < 1 qilib cheklasak, masalan 0.5 → **0.5⁵⁰ ≈ 8.9·10⁻¹⁶**. Gradient ≈ 0 → qadamlar juda kichik, uzoqdagi so'zlardan o'rganib bo'lmaydi.
+- Amaliy yechimlar: gradient clipping (portlashga qarshi), LSTM/GRU (yo'qolishga qarshi), to'g'ri initsializatsiya.
+
+### RNN afzalliklari va kamchiliklari
+- **Afzalliklari:** istalgan uzunlikdagi kirish; t-qadam nazariy jihatdan ancha oldingi ma'lumotdan foydalana oladi; uzun kirishda model kattalashmaydi; har qadamda bir xil og'irliklar.
+- **Kamchiliklari:** hisoblash ketma-ket, shuning uchun sekin (parallel qilib bo'lmaydi); amalda uzoqdagi ma'lumotga yetish qiyin (vanishing gradient).
+
+### LSTM (Long Short-Term Memory)
+Vanishing gradient muammosini yumshatish uchun yaratilgan RNN turi; minglab qadam davom etadigan "qisqa muddatli xotira". Tarkibi: **hujayra holati (cell state) C_t** va uchta **darvoza (gate)** — qiymati 0..1 bo'lgan sigmoid "kranlar".
+
+```
+f_t = σ(W_f·[h_{t−1}, x_t] + b_f)          forget gate — eski xotiradan nimani o'chirish
+i_t = σ(W_i·[h_{t−1}, x_t] + b_i)          input gate — yangi ma'lumotdan nimani yozish
+C̃_t = tanh(W_C·[h_{t−1}, x_t] + b_C)       yangi nomzod qiymat
+C_t = f_t ⊙ C_{t−1} + i_t ⊙ C̃_t            xotirani yangilash
+o_t = σ(W_o·[h_{t−1}, x_t] + b_o)          output gate — xotiradan nimani chiqarish
+h_t = o_t ⊙ tanh(C_t)
+```
+- Forget gate: 1 ≈ saqlash, 0 ≈ o'chirish. Input gate xuddi shu tizim bilan nima yozilishini tanlaydi. Output gate joriy holatdan qaysi qismi chiqishga berilishini boshqaradi.
+- **Nega yordam beradi:** C_t asosan **qo'shish** orqali yangilanadi (ko'paytirish zanjiri emas), f_t ≈ 1 bo'lsa gradient ko'p qadam orqali deyarli o'zgarmay o'tadi.
+- G'oya: tarmoq **qachon eslab qolish va qachon unutishni** o'zi o'rganadi (masalan, NLP'da grammatik bog'lanishlar: ega va kesimning sonda moslashuvi).
+
+### GRU (Gated Recurrent Unit, 2014)
+LSTM'ning soddalashtirilgan varianti: alohida cell state va output gate yo'q, ikkita darvoza bor → **parametrlari LSTM'dan kam**, sifati ko'p vazifalarda (musiqa, nutq, NLP) LSTM'ga yaqin.
+```
+z_t = σ(W_z·[h_{t−1}, x_t])                update gate
+r_t = σ(W_r·[h_{t−1}, x_t])                reset gate
+h̃_t = tanh(W·[r_t ⊙ h_{t−1}, x_t])
+h_t = (1 − z_t) ⊙ h_{t−1} + z_t ⊙ h̃_t
+```
+(Ba'zi manbalarda, masalan PyTorch'da, z va 1 − z o'rni almashgan — mohiyati bir xil.)
+
+**Parametrlar soni** (kirish o'lchami x, yashirin h, har blokka bitta bias): RNN `h(h + x) + h`; GRU — 3 baravar; LSTM — 4 baravar. Misol, x = 10, h = 20: RNN **620**, GRU **1860**, LSTM **2480**.
+
+| | RNN | LSTM | GRU |
+|---|---|---|---|
+| Holat | h | h va C | h |
+| Darvozalar | yo'q | forget, input, output | update, reset |
+| Parametrlar (nisbiy) | 1× | 4× | 3× |
+| Uzoq bog'lanishlar | yomon | yaxshi | yaxshi |
+
+### PyTorch'da
+```python
+rnn  = nn.RNN(input_size=10, hidden_size=20, batch_first=True)
+lstm = nn.LSTM(input_size=10, hidden_size=20, num_layers=2, batch_first=True)
+gru  = nn.GRU(input_size=10, hidden_size=20, batch_first=True)
+out, h_n = rnn(x)              # x: [batch, seq_len, 10] → out: [batch, seq_len, 20]
+out, (h_n, c_n) = lstm(x)      # LSTM qo'shimcha c_n (cell state) qaytaradi
+y = nn.Linear(20, n_classes)(out[:, -1, :])   # many-to-one: oxirgi qadamdan tasnif
+```
+Eslatma: PyTorch har bir darvozaga ikkita bias (`b_ih`, `b_hh`) qo'yadi, shuning uchun `sum(p.numel())` yuqoridagi formuladan biroz ko'p chiqadi.
+
+---
+
+## 14. Tabiiy tilni qayta ishlash (NLP)
+
+Manba: `12. NLP Intro.pdf`, `12.2. Tokenization_LLMs.pdf` ma'ruzalari va `NLP codes/` papkasidagi uchta notebook — `Text_Preprocessing.ipynb`, `Sentiment_Analysis_of_Tweets.ipynb`, `Tokenization_Hands_On.ipynb`. Birinchi ikkitasi NLTK'ning `twitter_samples` datasetida (5000 ijobiy + 5000 salbiy tvit) sentiment tasnifini qiladi, uchinchisi zamonaviy LLM tokenizatorlarini noldan yozadi.
 
 Umumiy quvur (pipeline): **xom matn → tozalash → tokenlash → normallashtirish (stopword, stemming/lemmatizatsiya) → sonli vektor → ML model.** Model faqat sonlar bilan ishlaydi, shuning uchun NLP'ning katta qismi matnni yaxshi vektorga aylantirishdan iborat.
 
-### 13.1 Matnni tozalash va normallashtirish (`Text_Preprocessing.ipynb`)
+### 14.0 NLP ga kirish (12-ma'ruza)
+
+**NLP** — kompyuterlarga inson tilini tushunish va unda muloqot qilishni o'rgatadigan, mashina o'rganishiga tayanadigan AI sohasi.
+
+**Asosiy vazifalar:** nomlangan obyektlarni aniqlash (NER), so'z turkumini belgilash (POS tagging), nutqni tanish, matn generatsiyasi (NLG), sentiment tahlili, matn tasnifi, matnni qisqartirish (summarization), tarjima.
+
+**Uch yondashuv (tarixiy tartibda):**
+| Yondashuv | Qanday ishlaydi | Kamchilik |
+|---|---|---|
+| Qoidalarga asoslangan | oldindan yozilgan if-then qoidalar | faqat aniq so'rovlarga javob beradi, masshtablanmaydi |
+| Statistik | ML bilan matn elementlarini ajratadi va har ma'noga ehtimollik beradi; so'zlarni **vektorga** aylantirish g'oyasi shu yerdan (regressiya, Markov modellari) | qo'lda feature kerak |
+| Deep learning | neyron tarmoqlar katta xom ma'lumotdan o'rganadi; hozir asosiy yondashuv | ko'p ma'lumot va hisoblash talab qiladi |
+
+**ML/DL asosidagi NLP jarayoni:** ma'lumot yig'ish → matnni ajratib olish va tozalash → preprocessing → feature engineering → model qurish → baholash → deploy → monitoring va yangilash.
+
+**Tokenizatsiya turlari:** so'z, gap, subword, bo'shliq (whitespace) va belgi darajasida.
+
+**Slayddagi misollar:**
+- Stopword: "This is an example of a sentence that has stop words." → "example sentence stop words".
+- Stemming: "running", "runner", "ran" → "run", "runner", "ran" (qoidaga asoslangan, ma'noni bilmaydi; "easily" → "easili").
+- Lemmatizatsiya: "running", "better", "feet" → "run", "good", "foot" (lug'at va so'z turkumi hisobga olinadi).
+
+**One-hot (so'z uchun):** lug'at ["cat", "dog", "fish", "bird"] → cat = [1, 0, 0, 0], dog = [0, 1, 0, 0] … Oddiy, lekin vektorlar juda siyrak va uzun.
+
+**BoW misoli:** S1 = "Hi, I love NLP", S2 = "I am learning NLP now". Lug'at: [Hi, I, love, NLP, am, learning, now].
+S1 → [1, 1, 1, 1, 0, 0, 0], S2 → [0, 1, 0, 1, 1, 1, 1]. So'z tartibi va kontekst yo'qoladi.
+
+**TF-IDF misoli (o'sha ikki hujjat):** TF = so'z soni / hujjatdagi so'zlar soni (S1 da 4 ta, S2 da 5 ta); IDF = ln(N / df).
+
+| So'z | TF (S1) | TF (S2) | df | IDF |
+|---|---|---|---|---|
+| Hi | 0.25 | 0 | 1 | ln 2 ≈ 0.69 |
+| I | 0.25 | 0.2 | 2 | ln 1 = 0 |
+| love | 0.25 | 0 | 1 | 0.69 |
+| NLP | 0.25 | 0.2 | 2 | 0 |
+| am, learning, now | 0 | 0.2 | 1 | 0.69 |
+
+TF-IDF(S1) = [0.1725, 0, 0.1725, 0, 0, 0, 0]; TF-IDF(S2) = [0, 0, 0, 0, 0.138, 0.138, 0.138]. Ikkala hujjatda bor "I" va "NLP" nol vazn oladi.
+
+**Taqsimlangan (distributed) tasvirlar — Word2Vec, GloVe, FastText:** so'z katta korpusdan o'rganilgan zich, belgilangan uzunlikdagi vektor; ma'nosi yaqin so'zlar vektorlari yaqin. Mashhur misol: **King − Man + Woman ≈ Queen** (300 o'lchamli Word2Vec vektorlari; "erkak" tushunchasi olib tashlanib, "ayol" qo'shiladi). Kamchiligi — **statik**: bitta so'z (polisemiya) har doim bitta vektor.
+
+**Kontekstual tasvirlar — BERT, GPT, RoBERTa, T5:** attention yordamida har bir so'z uchun gapdagi kontekstga bog'liq vektor (§15). Eng yaxshi natija beradi, lekin hisoblash narxi yuqori.
+
+### 14.1 Matnni tozalash va normallashtirish (`Text_Preprocessing.ipynb`)
 
 | Qadam | Nima qiladi | Kod |
 |---|---|---|
@@ -680,7 +813,7 @@ Umumiy quvur (pipeline): **xom matn → tozalash → tokenlash → normallashtir
 
 Stopwordlarni olib tashlashda ehtiyot bo'ling: `not`, `no` ham stopword ro'yxatida bor, sentimentda esa ular ma'noni teskari qiladi (`not good`).
 
-### 13.2 Matnni vektorga aylantirish (encoding)
+### 14.2 Matnni vektorga aylantirish (encoding)
 
 | Usul | Vektor | Xususiyati |
 |---|---|---|
@@ -708,7 +841,7 @@ with torch.no_grad():
 vec = out.last_hidden_state.mean(dim=1)   # tokenlar bo'yicha o'rtacha → 768 o'lcham
 ```
 
-### 13.3 Sentiment tasnifi natijalari (`Sentiment_Analysis_of_Tweets.ipynb`)
+### 14.3 Sentiment tasnifi natijalari (`Sentiment_Analysis_of_Tweets.ipynb`)
 
 Hamma joyda `train_test_split(test_size=0.2, random_state=42)`, ya'ni 8000 train / 2000 test.
 
@@ -732,9 +865,23 @@ Qo'shimcha kuzatishlar:
 - Decision Tree < Random Forest — ansambl variance'ni kamaytiradi (§6).
 - Notebookda vectorizer butun ma'lumotga `fit` qilinib, keyin bo'linadi. To'g'ri usul — `fit` faqat train'da, test'ga faqat `transform` (§8 dagi data leakage qoidasi bu yerda ham amal qiladi).
 
-### 13.4 Zamonaviy tokenizatsiya (`Tokenization_Hands_On.ipynb`)
+### 14.4 Zamonaviy tokenizatsiya (`Tokenization_Hands_On.ipynb`)
 
 **Nega subword?** So'z darajasidagi lug'at juda katta bo'ladi va yangi so'z `[UNK]` ga aylanadi. Belgi darajasida esa ketma-ketlik juda uzun. Subword tokenlar o'rtada: tez-tez uchraydigan so'zlar bitta token, kamyob so'zlar bo'laklarga bo'linadi.
+
+**Tokenizator LLM ichida qayerda turadi (12.2-ma'ruza):** xom matn → tokenizator → token ID'lar → embedding (V × d matritsa) → Transformer → keyingi token uchun V bo'yicha softmax. Uchta muhim narsa:
+- **Lug'at hajmi V** embedding va chiqish qatlamlari o'lchamini belgilaydi (har biri V × d parametr).
+- **Ketma-ketlik uzunligi n:** attention narxi n² ga proporsional, shuning uchun matnga kamroq token = arzonroq va uzunroq kontekst.
+- **Qamrov:** har qanday kirish ma'lum tokenlarga aylanishi kerak, aks holda `[UNK]` va axborot yo'qoladi.
+
+| | Belgi darajasi | So'z darajasi | Subword |
+|---|---|---|---|
+| Lug'at | juda kichik (yuzlab) | ulkan (millionlab) | 32K–256K |
+| Noma'lum so'z | yo'q | `[UNK]` | yo'q (bayt/belgi asosida) |
+| Ketma-ketlik | juda uzun | qisqa | o'rtacha |
+| Kamchilik | birliklar ma'no tashimaydi | run / runs / running bog'lanmaydi | — |
+
+**BPE tarixi:** Gage (1994) — ma'lumotni siqish algoritmi; Sennrich va boshq. (2016) — neyron tarjima uchun subwordlar; GPT-2 (2019) — byte-level BPE, lug'at **50 257** (256 bayt + 50 000 merge + `<|endoftext|>`); bugun tiktoken (cl100k / o200k, GPT-4 oilasi), Llama 3 (128K).
 
 Notebookdagi o'quv matni (16 so'z): `pugs`×6, `hugs`×4, `nut`×3, `news`×2, `pug`×1. Belgilar soni: u 14, s 12, g 11, p 7, n 5, h 4, t 3, e 2, w 2.
 
@@ -791,12 +938,33 @@ Misol: `hugs` uchun nomzodlar: `hug|s` 3.332 + 2.234 = **5.566** (eng yaxshi), `
 
 **Subword regularization:** o'qitish vaqtida Viterbi o'rniga segmentatsiya **P(x)^α** ga proporsional ehtimol bilan *tanlab olinadi* (sampling). Model bir so'zning bir necha bo'linishini ko'radi va xatolarga chidamliroq bo'ladi. α kichik — taqsimot tekisroq, α katta — eng yaxshisiga yaqinroq.
 
+`hugs` uchun sampling taqsimoti (1-iteratsiya modeli, α = 1): P(hug|s) = (4/112)·(12/112) = 0.00383; barcha 7 ta segmentatsiya yig'indisi 0.01140 → ulushi **33.6%**.
+
+| Segmentatsiya | P(x) | Ulush |
+|---|---|---|
+| hug\|s | 0.00383 | 33.6% |
+| h\|ugs | 0.00319 | 28.0% |
+| hu\|gs | 0.00319 | 28.0% |
+| h\|u\|gs | 0.00040 | 3.5% |
+| h\|ug\|s, hu\|g\|s | 0.00038 | 3.3% har biri |
+| h\|u\|g\|s | 0.00005 | 0.4% |
+
+α → 0 — deyarli tekis taqsimot (ko'proq shovqin); α → ∞ — har doim hug|s (= Viterbi). Inference'da esa doim Viterbi: bitta qat'iy natija.
+
 #### SentencePiece
 - Yangi algoritm emas, **toolkit**: BPE yoki Unigram'ni **xom matnda** (oldindan so'zlarga bo'lmasdan) ishlatadi. Shuning uchun bo'shliqsiz tillarga (xitoy, yapon) ham mos.
 - Qadamlar: Unicode **NFKC normallashtirish** → har bo'shliq ko'rinadigan **`▁`** (U+2581) belgisiga aylanadi → matn boshiga ham `▁` qo'shiladi (*dummy prefix*).
 - Dekodlash **yo'qotishsiz**: tokenlarni yopishtirib, `▁` ni bo'shliqqa almashtirish kifoya. `'hugs pugs nut'` → `['▁', 'h', 'ugs', '▁pugs', '▁', 'n', 'u', 't']` → `'hugs pugs nut'`.
 - **Byte fallback:** o'qitishda ko'rilmagan belgi odatda `<unk>`, byte fallback yoqilganda esa UTF-8 baytlariga bo'linadi: `pugʻ` → `['▁p', 'ug', '<0xCA>', '<0xBB>']` (o'zbekcha ʻ = U+02BB).
 - Notebookda SentencePiece-BPE merge'lari byte-level BPE bilan bir xil chiqadi: ug, ugs, ▁p, ▁pugs.
+- `▁` sxemasida `hugs` har doim bitta tur (`▁hugs` ×4); `Ġ` sxemasida esa `hugs` ×1 va `Ġhugs` ×3 — ikki xil tur.
+- `model_type`: **unigram** (standart), bpe, char yoki word.
+- **O'zbek tili uchun maslahat:** oʻ harfidagi belgi ʻ (U+02BB), ‘ (U+2018) yoki ' (U+0027) bilan yozilishi mumkin; NFKC ularni birlashtirmaydi → maxsus normallashtirish qoidasi qo'shish kerak.
+```python
+import sentencepiece as spm
+spm.SentencePieceTrainer.train(input='uz_corpus.txt', model_prefix='uz_sp',
+    vocab_size=32000, model_type='unigram', character_coverage=0.9995, byte_fallback=True)
+```
 
 #### To'rt usulni solishtirish
 
@@ -807,7 +975,7 @@ Misol: `hugs` uchun nomzodlar: `hug|s` 3.332 + 2.234 = **5.566** (eng yaxshi), `
 | Bo'shliq belgisi | `Ġ` so'z boshida | `##` so'z ichida | — | `▁` so'z boshida |
 | Noma'lum belgi | yo'q (256 bayt) | `[UNK]` | yakka belgilar bilan | `<unk>` yoki byte fallback |
 | Kodlash | merge'larni tartib bilan | greedy longest-match | Viterbi | algoritmga qarab |
-| Modellar | GPT-2, GPT-3/4, RoBERTa | BERT, DistilBERT | T5, ALBERT, XLNet | T5, LLaMA, mBART |
+| Modellar | GPT-2/3/4, RoBERTa, Llama 3 | BERT, DistilBERT, ELECTRA | T5, ALBERT, XLNet | Llama 2, Mistral 7B, T5, Gemma |
 | `hugs` | `h ugs` | `h ##u ##gs` | `hug s` | `▁ h ugs` |
 
 **Tez-tez uchraydigan xatolar:**
@@ -817,9 +985,134 @@ Misol: `hugs` uchun nomzodlar: `hug|s` 3.332 + 2.234 = **5.566** (eng yaxshi), `
 4. Byte-level BPE'da `[UNK]` bo'ladi deyish: 256 bayt hamma narsani qoplaydi.
 5. SentencePiece'ni alohida algoritm deb hisoblash.
 
+**Amaliy saboqlar (ma'ruzadan):**
+1. Byte-level BPE va SentencePiece-BPE bir xil merge'larni o'rganadi; farq — `Ġ` va `▁`, bayt va belgi.
+2. BPE eng ko'p juftlikni quvadi; WordPiece va Unigram ma'lumotni qaysi birliklar yaxshiroq tushuntirishini so'raydi.
+3. Lug'at hajmi — murosaga keltirish: katta V → qisqaroq ketma-ketlik, lekin kattaroq embedding/chiqish qatlamlari. Trend: 32K (Llama 2) → 128K (Llama 3) → 256K (Gemma).
+4. Tokenizatorlar tilga neytral emas: o'zbek kabi kam vakillik qilingan tillarga bir xil mazmun uchun ko'proq token kerak → qimmatroq va samarali kontekst qisqaroq (§16 dagi misol: 14 so'z → 33 token).
+
 ---
 
-## 14. Homework 2: CNN'ni noldan o'qitish (Tiny ImageNet)
+## 15. Transformerlar va LLM (13)
+
+### Nima uchun Transformer
+- **RNN/LSTM:** ketma-ket ishlaydi (sekin, parallel emas), uzoq xotira zaif (§13).
+- **CNN:** lokal naqshlarda yaxshi, uzoq masofadagi bog'lanishlarda zaif.
+- **Attention:** istalgan ikki token o'rtasida bevosita bog'lanish → Transformer **parallel** hisoblaydi va **global kontekst**ni ko'radi. Manba: Vaswani va boshq., "Attention Is All You Need" (2017).
+
+### Attention
+"Muhim so'zlarga ko'proq e'tibor ber." Har bir token uchun uchta vektor:
+- **Query (Q)** — "men nimani qidiryapman?"
+- **Key (K)** — "menda nima bor?"
+- **Value (V)** — "tanlansam nimani uzataman?"
+
+**Attention(Q, K, V) = softmax(Q·Kᵀ / √d_k) · V**
+
+- Q·Kᵀ — har juft token qanchalik mos kelishi (o'xshashlik balli).
+- **√d_k ga bo'lish:** katta o'lchamli vektorlarning skalyar ko'paytmasi katta bo'ladi, softmax deyarli one-hot bo'lib qoladi va gradientlar yo'qoladi. GPT-2 da d_k = 64, √64 = 8.
+- softmax — har qator yig'indisi 1 bo'lgan vaznlar; natija — V vektorlarining vaznli o'rtachasi.
+- **Self-attention** — Q, K, V bir xil ketma-ketlikdan olinadi: har bir pozitsiya o'sha ketma-ketlikdagi boshqa barcha pozitsiyalarning ahamiyatini baholaydi.
+
+**Ishlangan misol** (2 token, d_k = 2): Q = [[1, 0], [0, 1]], K = [[1, 0], [1, 1]], V = [[1, 2], [3, 4]].
+- 1-token: Q₁·Kᵀ = [1, 1] → /√2 = [0.707, 0.707] → softmax [0.5, 0.5] → chiqish 0.5·[1, 2] + 0.5·[3, 4] = **[2, 3]**.
+- 2-token: Q₂·Kᵀ = [0, 1] → [0, 0.707] → softmax [0.33, 0.67] → chiqish ≈ **[2.34, 3.34]**.
+- Causal mask bilan 1-token faqat o'zini ko'radi → chiqish = V₁ = [1, 2].
+
+### Multi-head attention
+Bir nechta attention "boshi" parallel ishlaydi, har biri o'z Q/K/V proyeksiyalari bilan, natijalar birlashtirilib (concat) chiziqli qatlamdan o'tadi. Har bosh boshqa munosabatni o'rganadi: masalan, 1-bosh ega–kesim, 2-bosh koreferensiya (olmosh kimga ishora qiladi), 3-bosh pozitsion yaqinlik.
+
+### Transformer arxitekturasi
+| Encoder bloki | Decoder bloki |
+|---|---|
+| Self-attention | **Masked** self-attention |
+| Feed-forward | Encoder–decoder (cross) attention |
+| Add & Norm (residual + LayerNorm) har qatlamdan keyin | Feed-forward, Add & Norm |
+
+- **Positional encoding:** attention tokenlarni to'plam sifatida ko'radi, tartibni bilmaydi. Shuning uchun embeddingga pozitsiya vektori qo'shiladi — sinusoidal (`PE(pos, 2i) = sin(pos / 10000^(2i/d))`, `PE(pos, 2i+1) = cos(…)`) yoki o'rganiladigan. Slayd misoli: "NLP" embeddingi [0.5, 0.3, −0.8] + pozitsiya [0.1, −0.2, 0.05] = **[0.6, 0.1, −0.75]**.
+- **Add & Norm:** qatlam kirishi uning chiqishiga qo'shiladi (residual) va normallanadi — o'qitishni barqarorlashtiradi va tezlashtiradi.
+- **Feed-forward:** har bir token embeddingiga alohida qo'llanadigan to'liq bog'langan tarmoq; nochiziqlilik qo'shadi.
+- **Masked attention:** token kelajakdagi tokenlarni ko'ra olmaydi — autoregressiv generatsiya (GPT, matn va kod generatsiyasi) uchun.
+
+### Model turlari
+| Tur | Modellar | Nimaga yaxshi |
+|---|---|---|
+| Encoder-only | BERT, RoBERTa | tasnif, sentiment, NER, embedding olish |
+| Decoder-only | GPT-3, GPT-4, LLaMA, Falcon | matn generatsiyasi, chatbotlar, dialog |
+| Encoder–decoder | T5, BART | tarjima, qisqartirish, qayta ifodalash |
+
+**Scaling laws:** LLM sifati ko'proq parametr, ko'proq ma'lumot, ko'proq hisoblash va yaxshiroq o'qitish retseptlari bilan oshadi.
+
+**Tokenizatsiya:** BPE, WordPiece, SentencePiece, GPT uchun tiktoken; token ≠ so'z ("Smartphone" → "Smart" + "phone"). Batafsil — §14.4.
+
+---
+
+## 16. GPT-2 ni noldan o'qitish (13.2)
+
+Manba: S. Raschka, *Build a Large Language Model (From Scratch)* asosidagi kurs notebooki. Ma'lumot — Kaggle'dagi BBC yangiliklari CSV fayli. **Asosiy g'oya:** til modeli faqat **keyingi tokenni bashorat qilishga** o'qitiladi; inson belgilari kerak emas — matnning o'zi javoblarni beradi (**self-supervised learning**).
+
+### 1-qism: ma'lumotni tayyorlash
+1. **Yuklash:** `text = " ".join(df["Text"])` — barcha maqolalar bitta uzun satrga (5 064 908 belgi). `Label` ustuni kerak emas: har tokenning "yorlig'i" — keyingi token. Bitta oqim uni teng oynalarga bo'lishga imkon beradi, padding'ga joy ketmaydi.
+2. **Yengil tozalash:** faqat `\n` olib tashlanadi (5 041 383 belgi). Klassik NLP'dan farqli ravishda tinish belgilari, bosh harflar, raqamlar va stopwordlar **qoldiriladi** — model haqiqiy matn yozishni o'rganishi kerak. (`\n` ni bo'shliq bilan almashtirish xavfsizroq: aks holda sarlavha va matn qo'shilib ketadi.)
+3. **Tokenizatsiya:** `tiktoken.get_encoding("gpt2")` — byte-level BPE, lug'at **50 257** ta. "gordon" lug'atda yo'q → " g" + "ordon". Bo'shliq tokenning bir qismi (" to"), shuning uchun dekodlash aniq matnni qaytaradi. `<|endoftext|>` = ID **50256** (oxirgi), hujjatlar chegarasi; `allowed_special` berilmasa tiktoken uni kodlamaydi.
+   - **O'zbek tili saboqi:** "Yasha vatan xur vatan …" — **14 so'z → 33 token** ("Dunyoga" yolg'iz o'zi 3 token). Merge'lar ingliz matnida o'rganilgan; ko'proq token = qisqaroq samarali kontekst, sekinroq o'qitish. O'zbek LLM'lariga o'zbek matnida o'qitilgan tokenizator kerak.
+4. **Vazifa:** 9 so'zli gap bir yo'la 8 ta o'quv misolini beradi (kontekst → keyingi so'z).
+5. **Sliding window:** `input = ids[i : i + max_length]`, `target = ids[i + 1 : i + max_length + 1]` — target inputdan **bitta tokenga siljigan**. `stride` — oyna qancha siljiydi (`stride = max_length` → ustma-ust tushmaydi; kichikroq → ustma-ust namunalar, taxminan `len/stride` ta). `GPTDatasetV1` + `DataLoader(batch_size, shuffle, drop_last=True)`.
+6. **Train/val:** matn **oynalarga bo'linishdan oldin** 90/10 ga bo'linadi — hech bir oyna ikkala to'plamga tegishli bo'lmaydi (validatsiya halol). `context_length = stride = 1024`, `batch_size = 2` → batch `[2, 1024]` = 2048 ta bashorat.
+
+### 2-qism: GPT-2 small (124M) arxitekturasi
+| Parametr | Qiymat | Ma'nosi |
+|---|---|---|
+| vocab_size | 50 257 | token embedding qatorlari va chiqish logitlari soni |
+| context_length | 1 024 | bir vaqtda ko'radigan maksimal tokenlar; pozitsiya jadvali o'lchami |
+| emb_dim | 768 | har token vektori o'lchami |
+| n_heads | 12 | har bosh 768 / 12 = 64 o'lchamda ishlaydi |
+| n_layers | 12 | transformer bloklari soni |
+| drop_rate | 0.1 | o'qitishda aktivatsiyalarning 10% i nollanadi |
+| qkv_bias | False | Q, K, V proyeksiyalarida bias yo'q |
+
+**Ma'lumot oqimi:** token ID `[B, T]` → token embedding (50 257 × 768) **+** pozitsion embedding (1 024 × 768, **o'rganiladi**, sinusoidal emas) → dropout → **12 × transformer bloki** → yakuniy LayerNorm → chiziqli chiqish (768 → 50 257) → logitlar `[B, T, 50257]`. Har pozitsiyada eng katta logit — keyingi token taxmini. Pozitsiya jadvali 1 024 qatorli, shuning uchun GPT-2 bir vaqtda 1 024 tokendan ko'p o'qiy olmaydi.
+
+**Transformer bloki (pre-LayerNorm):** `x → LayerNorm → masked multi-head attention → dropout → + shortcut → LayerNorm → feed-forward (GELU) → dropout → + shortcut`. Attention tokenlar o'rtasida ma'lumot almashadi, feed-forward har tokenni alohida qayta ishlaydi. Shortcut (residual) gradientni 12 blok orqali to'g'ridan-to'g'ri o'tkazadi (vanishing gradientga qarshi). Kirish va chiqish shakli bir xil `[B, T, 768]`.
+
+- **LayerNorm:** `LN(x) = γ·(x − μ)/√(σ² + ε) + β`, μ va σ² — **bitta tokenning 768 xususiyati bo'yicha** (BatchNorm'dan farqi: batch bo'yicha emas). γ, β o'rganiladi (normallashtirishni "bekor qilish" mumkin), ε = 10⁻⁵ nolga bo'lishdan saqlaydi.
+- **GELU:** `0.5·x·(1 + tanh(√(2/π)·(x + 0.044715·x³)))` — silliq, kichik manfiy x da biroz manfiy, shuning uchun neyronlar butunlay "o'lmaydi" (ReLU'dan farqi).
+- **Feed-forward:** 768 → **3 072** (×4) → GELU → 768; har blokda ≈ 4.7 M parametr.
+- **Multi-head attention:** `Q, K, V = x·W_q, x·W_k, x·W_v` → 12 boshga bo'lish `[B, 12, T, 64]` → `scores = Q·Kᵀ / √64` `[B, 12, T, T]` → mask → softmax → dropout → `weights·V` → boshlarni birlashtirish → `out_proj`.
+- **Causal mask:** `mask = torch.triu(torch.ones(T, T), diagonal=1)`; diagonaldan yuqoridagi (kelajak) ballar `−∞` bilan to'ldiriladi → softmax'dan keyin aynan 0, qator yig'indisi baribir 1. Sabab: generatsiyada kelajak hali yo'q; o'qitish ham shunday bo'lishi kerak, aks holda model javobni ko'chirib oladi.
+
+**Parametrlar soni:**
+| Komponent | Parametrlar |
+|---|---|
+| Token embedding 50 257 × 768 | 38 597 376 |
+| Pozitsion embedding 1 024 × 768 | 786 432 |
+| 12 blok × 7 085 568 | 85 026 816 |
+| Yakuniy LayerNorm | 1 536 |
+| Chiqish qatlami 768 × 50 257 | 38 597 376 |
+| **Jami (notebookdagi model)** | **163 009 536** |
+| **Weight tying bilan** (chiqish = embedding matritsasi) | **124 412 160** ("124M") |
+
+Bitta blok: Q, K, V 3 × 768² = 1 769 472; out_proj 768² + 768 = 590 592; feed-forward 768·3 072 + 3 072 + 3 072·768 + 768 = 4 722 432; ikki LayerNorm 4 × 768 = 3 072.
+
+> Slayddagi diagrammada pozitsion embedding 0.0 M, yakuniy LayerNorm 0.8 M deb ko'rsatilgan — ular almashib qolgan: pozitsion embedding ≈ 0.8 M, LayerNorm ≈ 0.
+
+### 3-qism: o'qitish va generatsiya
+- **Loss:** `F.cross_entropy(logits.flatten(0, 1), targets.flatten())` — har pozitsiya 50 257 sinfli tasnif masalasi. Tasodifiy model kutiladigan loss: **ln(50 257) ≈ 10.82**; o'qitilmagan model 10.17 (train) / 10.13 (val) dan boshladi — to'g'ri ekanini tekshirish usuli.
+- **Perplexity = e^loss** — model taxminan nechta token orasidan tanlayapti: loss 10.8 ≈ 50 000 ta, loss 3 ≈ 20 ta.
+- **O'qitish sikli:** `optimizer.zero_grad()` → `loss = calc_loss_batch(...)` → `loss.backward()` → `optimizer.step()`; `model.train()` / `model.eval()` dropout'ni yoqadi/o'chiradi. Har 5 qadamda 5 ta train va 5 ta val batch bo'yicha baholash.
+- **Sozlamalar:** `AdamW(lr=4e-4, weight_decay=0.1)`, 1 epoch. AdamW — har parametr uchun moslashuvchan qadam + weight decay gradientdan ajratilgan holda (transformerlar uchun standart). Qurilma: `cuda` → `mps` → `cpu`; model va batch bir qurilmada bo'lishi shart.
+- **Natija:** 16 yangilanishda train loss ≈ 2.4 ga tushdi; train va val egri chiziqlari yaqin — overfitting yo'q. Train tushib, val o'ssa — yodlash (overfitting) boshlangan.
+- **Generatsiya (greedy):** kontekstni oxirgi 1 024 tokenga qirqish → forward → oxirgi pozitsiya logitlari `logits[:, -1, :]` → `argmax` → qo'shish, `max_new_tokens` marta. 15 qadamdan keyin chiqish hali ma'nosiz — model qaysi tokenlar borligini bilib oldi, lekin qanday birikishini emas. Yaxshilash: ko'proq epoch, kattaroq korpus yoki OpenAI'ning pretrained GPT-2 og'irliklarini yuklab fine-tune qilish. Greedy decoding takrorlanishga moyil; **temperature** va **top-k sampling** xilma-xillik qo'shadi.
+
+**Tez-tez uchraydigan xatolar:**
+1. Target'ni input bilan bir xil deb o'ylash — u bitta tokenga siljigan.
+2. Avval oynalarga bo'lib, keyin train/val'ga ajratish (oynalar ikkala to'plamga tushishi mumkin).
+3. √d_k ga bo'lishni yoki causal mask'ni unutish.
+4. LayerNorm'ni BatchNorm bilan adashtirish: LayerNorm bitta token xususiyatlari bo'yicha normallaydi.
+5. "124M" ni weight tying'siz hisoblash (163M chiqadi).
+
+---
+
+## 17. Homework 2: CNN'ni noldan o'qitish (Tiny ImageNet)
 
 Manba: `Homework-2_Guidelines_AI-IUT-Fall-2026-version-3.docx.pdf`. Topshirish muddati 2026-yil 30-noyabr edi; qoidalar baribir imtihon uchun foydali — §8 (data leakage) va §11 (CNN) ning amaliy qo'llanishi.
 
@@ -852,7 +1145,7 @@ f1  = f1_score(y_true, y_pred, average="macro")
 
 ---
 
-## 15. Formulalar varag'i
+## 18. Formulalar varag'i
 
 ```
 CHIZIQLI REGRESSIYA
@@ -887,11 +1180,16 @@ IoU = kesishma/birlashma;  NMS: eng katta Pc ni olib, IoU ≥ 0.5 bo'lganlarini 
 TF-IDF: tf(t,d)·log(N/df(t));  sklearn: idf = ln((1+N)/(1+df)) + 1, keyin L2 norma
 BPE:    eng ko'p qo'shni juftlikni birlashtir;  WordPiece: score = c(ab)/(c(a)·c(b))
 UNIGRAM: P(x) = Π p(xᵢ), Viterbi;  L = Σ freq·(−log P(x*));  sampling ∝ P(x)^α
+RNN:    h_t = tanh(W_hh·h_{t−1} + W_xh·x_t + b);  y_t = W_hy·h_t;  gradient ∝ W_h^T (2⁵⁰ portlaydi, 0.5⁵⁰ yo'qoladi)
+LSTM:   C_t = f⊙C_{t−1} + i⊙C̃;  h_t = o⊙tanh(C_t);  parametrlar 4×RNN, GRU 3×RNN
+ATTN:   softmax(QKᵀ/√d_k)·V;  causal mask: diagonaldan yuqori → −∞
+GPT-2:  50 257 × 768 emb, 1 024 kontekst, 12 blok × 12 bosh (64), FF 768→3 072→768;  124M (tying bilan)
+LOSS:   tasodifiy = ln V (ln 50 257 ≈ 10.82);  perplexity = e^loss
 ```
 
 ---
 
-## 16. O'qish rejasi
+## 19. O'qish rejasi
 
 | Kun | Mavzu | Amaliyot |
 |---|---|---|
@@ -903,8 +1201,9 @@ UNIGRAM: P(x) = Π p(xᵢ), Viterbi;  L = Σ freq·(−log P(x*));  sampling ∝
 | 6 | §9: K-Means, K-Means++, PCA | `K-Means.ipynb`, `PCA.ipynb` — PCA misolini qo'lda yeching |
 | 7 | §10–11: NN, backprop, aktivatsiyalar, CNN o'lcham/parametr hisobi | `Neural_Network.ipynb` |
 | 8 | §12: detection, IoU, NMS, anchor, YOLO, segmentatsiya | `object_detection.ipynb` |
-| 9 | §13–14: NLP — tozalash, stemming/lemmatizatsiya, BoW/TF-IDF/embedding, BPE/WordPiece/Unigram/SentencePiece; Homework 2 qoidalari | `NLP codes/` dagi uchta notebook — BPE va WordPiece merge'larini qog'ozda takrorlang |
-| 10 | Formulalar varag'ini yoddan yozish + imtihon namunasini vaqt bilan yechish | `Imtihon_savollari_namuna.md` |
+| 9 | §13–14: RNN/LSTM/GRU, vanishing gradient; NLP — tozalash, stemming/lemmatizatsiya, BoW/TF-IDF/embedding, BPE/WordPiece/Unigram/SentencePiece | `NLP codes/` dagi uchta notebook — BPE va WordPiece merge'larini qog'ozda takrorlang |
+| 10 | §15–17: attention, Transformer, GPT-2 arxitekturasi va o'qitish; Homework 2 qoidalari | Attention misolini qo'lda hisoblang; GPT-2 parametrlarini qayta sanang |
+| 11 | Formulalar varag'ini yoddan yozish + imtihon namunasini vaqt bilan yechish | `Imtihon_savollari_namuna.md` |
 
 **Imtihonda eng ko'p xato qilinadigan joylar:**
 1. Scaler/SMOTE ni test'ga ham `fit` qilish (data leakage).
@@ -917,3 +1216,5 @@ UNIGRAM: P(x) = Π p(xᵢ), Viterbi;  L = Σ freq·(−log P(x*));  sampling ∝
 8. KNN va K-Means ni adashtirish: KNN — supervised tasnif (k — qo'shnilar soni), K-Means — unsupervised klasterlash (K — klasterlar soni).
 9. BPE (xom chastota) va WordPiece (normallangan ball) mezonlarini adashtirish; Unigram lug'atni kichraytirishini unutish.
 10. TF-IDF/CountVectorizer'ni train+test'ga birga `fit` qilish — bu ham data leakage.
+11. Exploding gradientni W_h < 1 bilan "tuzatib", vanishing gradientga duch kelish; LSTM'da xotira qo'shish orqali yangilanishini unutish.
+12. Attention'da √d_k ga bo'lishni yoki decoder'da causal mask'ni unutish; LayerNorm'ni BatchNorm bilan adashtirish.

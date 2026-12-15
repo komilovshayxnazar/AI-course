@@ -6,7 +6,7 @@ Inha University in Tashkent'dagi **Artificial Intelligence (SOC4040)** kursining
 
 | Fayl | Nima uchun |
 |---|---|
-| [Qollanma_AI_kursi.md](Qollanma_AI_kursi.md) | Barcha mavzular bo'yicha qo'llanma: formulalar, slayddagi ishlangan misollar, NLP va tokenizatsiya bo'limi, Homework 2 qoidalari, formulalar varag'i va 10 kunlik o'qish rejasi |
+| [Qollanma_AI_kursi.md](Qollanma_AI_kursi.md) | Barcha mavzular bo'yicha qo'llanma: formulalar, slayddagi ishlangan misollar, RNN/LSTM, NLP va tokenizatsiya, Transformer va GPT-2 bo'limlari, Homework 2 qoidalari, formulalar varag'i va 11 kunlik o'qish rejasi |
 | [AI_Course_Study_Guide_EN.md](AI_Course_Study_Guide_EN.md) | Shu qo'llanmaning ingliz tilidagi to'liq varianti (English version of the study guide) |
 | [Imtihon_savollari_namuna.md](Imtihon_savollari_namuna.md) | 68 savollik imtihon namunasi (122 ball, shundan NLP — 12 savol), izohli javoblar kaliti bilan |
 | [Interaktiv imtihon mashqi](https://komilovshayxnazar.github.io/AI-course/imtihon_mashqi.html) | Shu imtihonning interaktiv varianti: testlar avtomatik tekshiriladi, ball va 145 daqiqalik taymer bor (manba: `imtihon_mashqi.html`) |
@@ -30,11 +30,15 @@ Inha University in Tashkent'dagi **Artificial Intelligence (SOC4040)** kursining
 | 12 | Neyron tarmoqlar, backpropagation | `7.1. Deep Learning (DNN).pdf` | `Neural_Network.ipynb` |
 | 13 | CNN, yengil CNN, BatchNorm | `9.1. Deep Learning (CNN).pdf`, `9.2. Lightweight CNN.pptx` | — |
 | 14 | Object detection, YOLO, segmentatsiya | `10.1. Object Detaction.pdf` | `object_detection.ipynb` |
-| 15 | Matnni tozalash, stemming/lemmatizatsiya, one-hot | — | `NLP codes/Text_Preprocessing.ipynb` |
-| 16 | Tvit sentiment tahlili: BoW, TF-IDF, GloVe, BERT embedding | — | `NLP codes/Sentiment_Analysis_of_Tweets.ipynb` |
-| 17 | LLM tokenizatsiyasi: byte-level BPE, WordPiece, Unigram LM, SentencePiece | — | `NLP codes/Tokenization_Hands_On.ipynb` |
+| 15 | RNN, LSTM, GRU, vanishing/exploding gradient | `11.1. Deep Learning (RNN).pdf` | — |
+| 16 | NLP ga kirish: vazifalar, yondashuvlar, BoW, TF-IDF, Word2Vec | `12. NLP Intro.pdf` | — |
+| 17 | Matnni tozalash, stemming/lemmatizatsiya, one-hot | — | `NLP codes/Text_Preprocessing.ipynb` |
+| 18 | Tvit sentiment tahlili: BoW, TF-IDF, GloVe, BERT embedding | — | `NLP codes/Sentiment_Analysis_of_Tweets.ipynb` |
+| 19 | LLM tokenizatsiyasi: byte-level BPE, WordPiece, Unigram LM, SentencePiece | `12.2. Tokenization_LLMs.pdf` | `NLP codes/Tokenization_Hands_On.ipynb` |
+| 20 | Transformer, attention, encoder/decoder, LLM turlari | `13. Transformers.pdf` | — |
+| 21 | GPT-2 (124M) ni noldan o'qitish | `13.2. GPT2_Training_Lecture.pdf` | — |
 
-**Uy vazifasi:** `Homework-2_Guidelines_AI-IUT-Fall-2026-version-3.docx.pdf` — Tiny ImageNet'da CNN'ni noldan o'qitish (accuracy + macro F1). Qisqacha mazmuni qo'llanmaning 14-bo'limida.
+**Uy vazifasi:** `Homework-2_Guidelines_AI-IUT-Fall-2026-version-3.docx.pdf` — Tiny ImageNet'da CNN'ni noldan o'qitish (accuracy + macro F1). Qisqacha mazmuni qo'llanmaning 17-bo'limida.
 
 `1.2` va `2.1` ma'ruzalarining `.pptx` fayllari PDF variantlari bilan bir xil.
 
