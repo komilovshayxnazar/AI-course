@@ -551,31 +551,74 @@ Rasmni bitta uzun vektorga yoyib, to'liq bog'langan (FC) tarmoqqa berish: parame
 Rasm: rangli — 3 kanal (R, G, B), har biri 8 bit (0–255); kulrang — 1 kanal.
 
 ### Konvolyutsiya qatlami
-- Filtr (kernel) rasm ustida siljiydi, har joyda `W·x + b` (element bo'yicha ko'paytma + yig'indi) hisoblanadi → **feature map**.
-- Filtr chuqurligi kirish kanallari soniga teng (32×32×3 rasm uchun 5×5×3).
-- **Chiqish o'lchami:**
+Filtr (kernel) rasm ustida siljiydi va har bir joyda filtr og'irliklari bilan rasm bo'lagini element bo'yicha ko'paytirib, yig'indisiga bias qo'shadi:
 
-  `W₂ = (W₁ − F + 2P)/S + 1`,  `H₂ = (H₁ − F + 2P)/S + 1`,  chuqurlik = K (filtrlar soni)
+$$\text{chiqish} = \sum_{i,j,c} W_{i,j,c}\cdot x_{i,j,c} + b$$
 
-- **Parametrlar soni:** `F·F·C·K + K` (og'irliklar + har filtrga bitta bias).
-- Misollar:
-  - 7×7, F = 3, S = 1 → 5×5; S = 2 → 3×3; S = 3 → **sig'maydi** ((7 − 3)/3 + 1 butun emas).
-  - 7×7, F = 3, S = 1, P = 1 → 7×7 (o'lcham saqlanadi).
-  - O'lchamni saqlash uchun S = 1 da `P = (F − 1)/2`: F = 3 → P = 1, F = 5 → P = 2, F = 7 → P = 3.
-  - 32×32×3, 10 ta 5×5 filtr, S = 1, P = 2 → **32×32×10**; parametrlar: (5·5·3 + 1)·10 = **760**.
+Natija — **feature map**. Filtr chuqurligi kirish kanallari soniga teng: 32×32×3 rasm uchun filtr 5×5×3.
+
+**Belgilar:**
+
+| Belgi | Ma'nosi |
+|---|---|
+| $W_1,\ H_1$ | kirish kengligi va balandligi |
+| $F$ | filtr o'lchami ($F\times F$) |
+| $S$ | stride — filtr har safar necha pikselga siljiydi |
+| $P$ | padding — chetga qo'shilgan nollar qatori |
+| $C$ | kirish kanallari soni |
+| $K$ | filtrlar soni (= chiqish chuqurligi) |
+
+**Chiqish o'lchami:**
+
+$$W_2 = \frac{W_1 - F + 2P}{S} + 1 \qquad H_2 = \frac{H_1 - F + 2P}{S} + 1 \qquad D_2 = K$$
+
+So'z bilan: *(kirish − filtr + 2·padding) ni stride'ga bo'lib, 1 qo'shiladi*. Natija butun son chiqmasa, filtr rasmga **sig'maydi**.
+
+**Parametrlar soni** (og'irliklar + har filtrga bitta bias):
+
+$$\text{params} = \underbrace{F\cdot F\cdot C}_{\text{bitta filtr}}\cdot K + \underbrace{K}_{\text{bias}} = (F^2 C + 1)\,K$$
+
+**O'lchamni saqlovchi padding** ($S = 1$ da $W_2 = W_1$ bo'lishi uchun):
+
+$$P = \frac{F - 1}{2} \qquad F=3 \Rightarrow P=1,\quad F=5 \Rightarrow P=2,\quad F=7 \Rightarrow P=3$$
+
+**Misollar:**
+- 7×7, $F = 3$, $S = 1$: $\frac{7-3}{1}+1 = 5$ → **5×5**.
+- 7×7, $F = 3$, $S = 2$: $\frac{7-3}{2}+1 = 3$ → **3×3**.
+- 7×7, $F = 3$, $S = 3$: $\frac{7-3}{3}+1 = 2.33$ → butun emas, **sig'maydi**.
+- 7×7, $F = 3$, $S = 1$, $P = 1$: $\frac{7-3+2}{1}+1 = 7$ → **7×7** (o'lcham saqlanadi).
+- 32×32×3, 10 ta 5×5 filtr, $S = 1$, $P = 2$: $\frac{32-5+4}{1}+1 = 32$ → **32×32×10**; parametrlar $(5\cdot5\cdot3 + 1)\cdot10 = 76\cdot10 =$ **760**.
 
 ### Pooling qatlami
 - **Max pooling** — oynadagi maksimum; **average pooling** — o'rtacha.
 - **O'rganiladigan parametrlari yo'q**; fazoviy invariantlik beradi, o'lchamni kamaytiradi.
-- Chiqish: `W₂ = (W₁ − F)/S + 1`, kanallar soni **o'zgarmaydi**.
-- Misol (4×4, 2×2, S = 2): [[1,1,2,4],[5,6,7,8],[3,2,1,0],[1,2,3,4]] → max: [[6,8],[3,4]]; average: [[3.25, 5.25],[2, 2]].
+- Chiqish o'lchami (padding yo'q), kanallar soni **o'zgarmaydi**:
+
+$$W_2 = \frac{W_1 - F}{S} + 1 \qquad D_2 = D_1$$
+
+**Misol** (4×4 kirish, 2×2 oyna, $S = 2$ → $\frac{4-2}{2}+1 = 2$, ya'ni 2×2 chiqish):
+
+$$\begin{bmatrix} 1 & 1 & 2 & 4\\ 5 & 6 & 7 & 8\\ 3 & 2 & 1 & 0\\ 1 & 2 & 3 & 4 \end{bmatrix}
+\xrightarrow{\text{max}}
+\begin{bmatrix} 6 & 8\\ 3 & 4 \end{bmatrix}
+\qquad
+\xrightarrow{\text{average}}
+\begin{bmatrix} 3.25 & 5.25\\ 2 & 2 \end{bmatrix}$$
+
+Masalan, chap yuqori oyna $\{1, 1, 5, 6\}$: max $= 6$, o'rtacha $= \frac{1+1+5+6}{4} = 3.25$.
 
 ### Yengil (lightweight) CNN (9.2)
 - **Standart conv:** har filtr barcha kirish kanallarini ko'radi.
-- **Grouped conv** (`groups = g`): kanallar g guruhga bo'linadi, har guruh alohida konvolyutsiyalanadi → parametrlar ~g marta kam (AlexNet, ResNeXt).
+- **Grouped conv** (`groups = g`): kanallar $g$ guruhga bo'linadi, har guruh alohida konvolyutsiyalanadi → parametrlar ~$g$ marta kam (AlexNet, ResNeXt).
 - **Depthwise separable conv:** (1) depthwise — har kanalga alohida filtr (`groups = kanallar soni`); (2) pointwise — 1×1 conv kanallarni aralashtiradi. MobileNet'ning asosi; parametr va hisoblash keskin kamayadi.
-  - Parametrlar (bias'siz): standart `F²·C_in·C_out`; depthwise separable `F²·C_in + C_in·C_out`.
-- **Batch Normalization:** har mini-batch ichida aktivatsiyalarni standartlashtiradi `(x − μ_batch)/σ_batch`, so'ng `γx + β` (γ, β o'rganiladi — tarmoq kerak bo'lsa standartlashtirishni "bekor qilishi" mumkin). O'qitishni tezlashtiradi va barqarorlashtiradi.
+
+Parametrlar (bias'siz):
+
+$$\text{standart: } F^2\cdot C_{in}\cdot C_{out} \qquad \text{depthwise separable: } \underbrace{F^2\cdot C_{in}}_{\text{depthwise}} + \underbrace{C_{in}\cdot C_{out}}_{\text{pointwise}}$$
+
+**Batch Normalization:** har mini-batch ichida aktivatsiyalarni standartlashtiradi, so'ng o'rganiladigan $\gamma$ (masshtab) va $\beta$ (siljish) qo'llanadi — tarmoq kerak bo'lsa standartlashtirishni "bekor qilishi" mumkin. O'qitishni tezlashtiradi va barqarorlashtiradi.
+
+$$\hat{x} = \frac{x - \mu_{\text{batch}}}{\sqrt{\sigma^2_{\text{batch}} + \varepsilon}} \qquad y = \gamma\,\hat{x} + \beta$$
 
 ---
 

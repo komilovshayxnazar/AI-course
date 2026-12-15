@@ -551,31 +551,74 @@ Flattening an image into one long vector and feeding it to a fully connected (FC
 Images: colour — 3 channels (R, G, B), 8 bits each (0–255); grayscale — 1 channel.
 
 ### Convolution layer
-- A filter (kernel) slides over the image and computes `W·x + b` (element-wise product + sum) at each position → a **feature map**.
-- The filter depth equals the number of input channels (5×5×3 for a 32×32×3 image).
-- **Output size:**
+A filter (kernel) slides over the image; at each position it multiplies its weights with the image patch element by element, sums the products and adds a bias:
 
-  `W₂ = (W₁ − F + 2P)/S + 1`,  `H₂ = (H₁ − F + 2P)/S + 1`,  depth = K (number of filters)
+$$\text{output} = \sum_{i,j,c} W_{i,j,c}\cdot x_{i,j,c} + b$$
 
-- **Number of parameters:** `F·F·C·K + K` (weights + one bias per filter).
-- Examples:
-  - 7×7, F = 3, S = 1 → 5×5; S = 2 → 3×3; S = 3 → **does not fit** ((7 − 3)/3 + 1 is not an integer).
-  - 7×7, F = 3, S = 1, P = 1 → 7×7 (size preserved).
-  - To keep the size with S = 1, `P = (F − 1)/2`: F = 3 → P = 1, F = 5 → P = 2, F = 7 → P = 3.
-  - 32×32×3, ten 5×5 filters, S = 1, P = 2 → **32×32×10**; parameters: (5·5·3 + 1)·10 = **760**.
+The result is a **feature map**. The filter depth equals the number of input channels: for a 32×32×3 image the filter is 5×5×3.
+
+**Symbols:**
+
+| Symbol | Meaning |
+|---|---|
+| $W_1,\ H_1$ | input width and height |
+| $F$ | filter size ($F\times F$) |
+| $S$ | stride — how many pixels the filter moves each step |
+| $P$ | padding — rows of zeros added around the border |
+| $C$ | number of input channels |
+| $K$ | number of filters (= output depth) |
+
+**Output size:**
+
+$$W_2 = \frac{W_1 - F + 2P}{S} + 1 \qquad H_2 = \frac{H_1 - F + 2P}{S} + 1 \qquad D_2 = K$$
+
+In words: *(input − filter + 2·padding), divided by the stride, plus 1*. If the result is not an integer, the filter **does not fit**.
+
+**Number of parameters** (weights + one bias per filter):
+
+$$\text{params} = \underbrace{F\cdot F\cdot C}_{\text{one filter}}\cdot K + \underbrace{K}_{\text{biases}} = (F^2 C + 1)\,K$$
+
+**Size-preserving padding** (so that $W_2 = W_1$ when $S = 1$):
+
+$$P = \frac{F - 1}{2} \qquad F=3 \Rightarrow P=1,\quad F=5 \Rightarrow P=2,\quad F=7 \Rightarrow P=3$$
+
+**Examples:**
+- 7×7, $F = 3$, $S = 1$: $\frac{7-3}{1}+1 = 5$ → **5×5**.
+- 7×7, $F = 3$, $S = 2$: $\frac{7-3}{2}+1 = 3$ → **3×3**.
+- 7×7, $F = 3$, $S = 3$: $\frac{7-3}{3}+1 = 2.33$ → not an integer, **does not fit**.
+- 7×7, $F = 3$, $S = 1$, $P = 1$: $\frac{7-3+2}{1}+1 = 7$ → **7×7** (size preserved).
+- 32×32×3, ten 5×5 filters, $S = 1$, $P = 2$: $\frac{32-5+4}{1}+1 = 32$ → **32×32×10**; parameters $(5\cdot5\cdot3 + 1)\cdot10 = 76\cdot10 =$ **760**.
 
 ### Pooling layer
 - **Max pooling** — the maximum in the window; **average pooling** — the mean.
 - **No learnable parameters**; gives spatial invariance and reduces the size.
-- Output: `W₂ = (W₁ − F)/S + 1`, the number of channels **does not change**.
-- Example (4×4, 2×2, S = 2): [[1,1,2,4],[5,6,7,8],[3,2,1,0],[1,2,3,4]] → max: [[6,8],[3,4]]; average: [[3.25, 5.25],[2, 2]].
+- Output size (no padding); the number of channels **does not change**:
+
+$$W_2 = \frac{W_1 - F}{S} + 1 \qquad D_2 = D_1$$
+
+**Example** (4×4 input, 2×2 window, $S = 2$ → $\frac{4-2}{2}+1 = 2$, i.e. a 2×2 output):
+
+$$\begin{bmatrix} 1 & 1 & 2 & 4\\ 5 & 6 & 7 & 8\\ 3 & 2 & 1 & 0\\ 1 & 2 & 3 & 4 \end{bmatrix}
+\xrightarrow{\text{max}}
+\begin{bmatrix} 6 & 8\\ 3 & 4 \end{bmatrix}
+\qquad
+\xrightarrow{\text{average}}
+\begin{bmatrix} 3.25 & 5.25\\ 2 & 2 \end{bmatrix}$$
+
+For example, the top-left window $\{1, 1, 5, 6\}$: max $= 6$, mean $= \frac{1+1+5+6}{4} = 3.25$.
 
 ### Lightweight CNNs (9.2)
 - **Standard conv:** each filter sees all input channels.
-- **Grouped conv** (`groups = g`): the channels are split into g groups, each convolved separately → ~g times fewer parameters (AlexNet, ResNeXt).
+- **Grouped conv** (`groups = g`): the channels are split into $g$ groups, each convolved separately → ~$g$ times fewer parameters (AlexNet, ResNeXt).
 - **Depthwise separable conv:** (1) depthwise — a separate filter for each channel (`groups = number of channels`); (2) pointwise — a 1×1 conv mixes the channels. The basis of MobileNet; parameters and compute drop sharply.
-  - Parameters (no bias): standard `F²·C_in·C_out`; depthwise separable `F²·C_in + C_in·C_out`.
-- **Batch Normalization:** standardizes activations within each mini-batch `(x − μ_batch)/σ_batch`, then `γx + β` (γ, β are learned — the network can "undo" the standardization if needed). Speeds up and stabilizes training.
+
+Parameters (no bias):
+
+$$\text{standard: } F^2\cdot C_{in}\cdot C_{out} \qquad \text{depthwise separable: } \underbrace{F^2\cdot C_{in}}_{\text{depthwise}} + \underbrace{C_{in}\cdot C_{out}}_{\text{pointwise}}$$
+
+**Batch Normalization:** standardizes activations within each mini-batch, then applies a learned scale $\gamma$ and shift $\beta$ — the network can "undo" the standardization if needed. Speeds up and stabilizes training.
+
+$$\hat{x} = \frac{x - \mu_{\text{batch}}}{\sqrt{\sigma^2_{\text{batch}} + \varepsilon}} \qquad y = \gamma\,\hat{x} + \beta$$
 
 ---
 
