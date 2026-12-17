@@ -2,6 +2,8 @@
 
 "Learn AI in 15 Steps" yo'l xaritasi bo'yicha o'zbek tilidagi qo'llanma. Har bir qadamda: nima o'rganiladi, nega kerak, asosiy mavzular, amaliy topshiriq, resurslar va o'zingizni tekshirish uchun savollar bor. Qayerda shu repodagi SOC4040 kursi materiallari mos kelsa, ularga havola berilgan.
 
+*English version: [README_EN.md](README_EN.md)*
+
 ## Yo'l xaritasi
 
 ```mermaid
