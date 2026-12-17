@@ -7,6 +7,7 @@ Inha University in Tashkent'dagi **Artificial Intelligence (SOC4040)** kursining
 | Fayl | Nima uchun |
 |---|---|
 | [Qollanma_AI_kursi.md](Qollanma_AI_kursi.md) | Barcha mavzular bo'yicha qo'llanma: formulalar, slayddagi ishlangan misollar, RNN/LSTM, NLP va tokenizatsiya, Transformer va GPT-2 bo'limlari, Homework 2 qoidalari, formulalar varag'i va 11 kunlik o'qish rejasi |
+| [AI_15_qadamda/](AI_15_qadamda/README.md) | "Learn AI in 15 Steps" yo'l xaritasi bo'yicha qo'llanma: matematikadan ixtisoslashuvgacha har bir qadam uchun mavzular, amaliy topshiriq, resurslar va tekshiruv savollari |
 | [AI_Course_Study_Guide_EN.md](AI_Course_Study_Guide_EN.md) | Shu qo'llanmaning ingliz tilidagi to'liq varianti (English version of the study guide) |
 | [Imtihon_savollari_namuna.md](Imtihon_savollari_namuna.md) | 68 savollik imtihon namunasi (122 ball, shundan NLP — 12 savol), izohli javoblar kaliti bilan |
 | [Final_imtihon_NLP_Transformer.md](Final_imtihon_NLP_Transformer.md) | Final imtihon uchun NLP, tokenizatsiya, Transformer va GPT-2 savollari: 30 test, 10 ochiq savol, 8 masala (100 ball, 150 daqiqa), javoblar kaliti bilan |
